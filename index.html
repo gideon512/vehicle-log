@@ -1,41 +1,41 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#c2410c"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FF8A05"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Vehicle Log</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff3e8;color:#1c1917;padding-bottom:78px}
-header{background:#c2410c;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center}
+header{background:#FF8A05;color:#291800;padding:12px 14px;position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center}
 header h1{font-size:18px;margin:0;flex:1}select,input,textarea,button{font:inherit}
 header select{max-width:55%;padding:6px;border-radius:8px;border:0}
-main{padding:12px;max-width:800px;margin:auto}.card{background:#fffbf7;border:1px solid #f6d8c0;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #9a341214}
+main{padding:12px;max-width:800px;margin:auto}.card{background:#fffbf7;border:1px solid #f6d8c0;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #29180014}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#fff3e8;border:1px solid #fbe3d0;border-radius:10px;padding:10px}.stat b{display:block;font-size:18px}.stat span{font-size:12px;color:#64748b}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fffbf7;display:flex;border-top:1px solid #f6d8c0;padding:4px 2px env(safe-area-inset-bottom);box-shadow:0 -2px 10px #9a341212;z-index:6;touch-action:manipulation;overflow:visible}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffbf7;display:flex;border-top:1px solid #f6d8c0;padding:4px 2px env(safe-area-inset-bottom);box-shadow:0 -2px 10px #29180012;z-index:6;touch-action:manipulation;overflow:visible}
 nav button{flex:1;min-width:0;border:0;background:none;padding:4px 0 5px;font-size:11px;color:#78716c;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 nav .nav-ico{display:flex;align-items:center;justify-content:center;width:40px;height:30px;border-radius:15px;transition:transform .16s cubic-bezier(.2,.8,.3,1.2),background .15s;transform-origin:50% 100%;will-change:transform}
 nav .nav-ico svg{width:24px;height:24px;display:block}nav .nav-ico .fi{fill:currentColor;fill-opacity:0;stroke:none;transition:fill-opacity .15s}
-nav button.on{color:#9a3412;font-weight:700}nav button.on .nav-ico{background:#ffedd5}nav button.on .nav-ico .fi{fill-opacity:.28}
+nav button.on{color:#8c4c03;font-weight:700}nav button.on .nav-ico{background:#FF8A05;color:#291800}nav button.on .nav-ico .fi{fill-opacity:.28}
 nav .nav-lab{line-height:1.1;white-space:nowrap}
-.btn{background:#c2410c;color:#fff;border:0;border-radius:8px;padding:9px 14px}.btn2{background:#ffedd5;color:#7c2d12;border:0;border-radius:8px;padding:9px 14px}.del{background:#dc2626;color:#fff;border:0;border-radius:8px;padding:9px 14px}
+.btn{background:#FF8A05;color:#291800;border:0;border-radius:8px;padding:9px 14px}.btn2{background:#ffedd5;color:#8c4c03;border:0;border-radius:8px;padding:9px 14px}.del{background:#dc2626;color:#fff;border:0;border-radius:8px;padding:9px 14px}
 .row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #fbe3d0;cursor:pointer}.row:last-child{border:0}.muted{color:#64748b;font-size:13px}
-.tag{font-size:11px;padding:2px 7px;border-radius:9px;background:#ffedd5;color:#7c2d12}.fuel{background:#dbeafe}.service{background:#fed7aa;color:#7c2d12}.expense{background:#fef3c7}
-.over{color:#dc2626;font-weight:700}.warnbox{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}.warnbox.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}.warnbox button{margin-top:6px}.delarm{background:#7f1d1d!important;outline:3px solid #fca5a5}.badge-warn{font-size:11px;padding:2px 7px;border-radius:9px;background:#fee2e2;color:#b91c1c;font-weight:700;margin-left:4px}.needcls{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px;margin-bottom:12px;cursor:pointer;color:#9a3412}.due{color:#d97706;font-weight:700}.ok{color:#c2410c}
+.tag{font-size:11px;padding:2px 7px;border-radius:9px;background:#ffedd5;color:#8c4c03}.fuel{background:#dbeafe}.service{background:#fed7aa;color:#8c4c03}.expense{background:#fef3c7}
+.over{color:#dc2626;font-weight:700}.warnbox{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}.warnbox.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}.warnbox button{margin-top:6px}.delarm{background:#7f1d1d!important;outline:3px solid #fca5a5}.badge-warn{font-size:11px;padding:2px 7px;border-radius:9px;background:#fee2e2;color:#b91c1c;font-weight:700;margin-left:4px}.needcls{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px;margin-bottom:12px;cursor:pointer;color:#8c4c03}.due{color:#d97706;font-weight:700}.ok{color:#8c4c03}
 label{display:block;font-size:13px;color:#475569;margin-top:8px}label input,label select,label textarea{width:100%;padding:9px;border:1px solid #f0cdb4;border-radius:8px;margin-top:3px;background:#fff}
 dialog{border:1px solid #f6d8c0;border-radius:14px;width:min(94vw,480px);padding:16px;background:#fffbf7;color:#1c1917}dialog::backdrop{background:#0006}
-.fab{position:fixed;right:16px;bottom:86px;width:56px;height:56px;border-radius:50%;font-size:28px;background:#c2410c;color:#fff;border:0;box-shadow:0 3px 8px #0004}
+.fab{position:fixed;right:16px;bottom:86px;width:56px;height:56px;border-radius:50%;font-size:28px;background:#FF8A05;color:#291800;border:0;box-shadow:0 3px 8px #0004}
 .filters{display:flex;gap:6px;margin-bottom:8px}.filters input,.filters select{min-width:0;}.filters input{flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px}.filters select{padding:8px;border-radius:8px;border:1px solid #cbd5e1}
 h2{font-size:16px;margin:0 0 8px}svg{width:100%;height:auto}
-a{color:#c2410c}
+a{color:#8c4c03}
 .speedhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.speedhead h2{margin:0}
-.enlarge{background:#ffedd5;color:#9a3412;border:1px solid #fdba74;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.enlarge{background:#ffedd5;color:#8c4c03;border:1px solid #fdba74;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}
 #speedDlg{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#fff8f1;color:#1c1917;overflow:hidden}
 #speedDlg::backdrop{background:#fff8f1}
 #sfBox{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff8f1;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #sfBox.rot{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
-#sfTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#c2410c;color:#fff}
+#sfTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#FF8A05;color:#291800}
 #sfTitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}#sfTitle>b{font-size:18px}
-#sfStats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}#sfStats span{background:#ffffff2e;border-radius:999px;padding:3px 10px;white-space:nowrap}#sfStats .sfdate{background:none;opacity:.9}
-#sfClose{background:#fff;color:#9a3412;font-weight:700;border-radius:999px;padding:8px 16px;white-space:nowrap}
+#sfStats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}#sfStats span{background:#ffffff2e;border-radius:999px;padding:3px 10px;white-space:nowrap}#sfStats .sfdate{background:none;opacity:1}
+#sfClose{background:#fff;color:#8c4c03;font-weight:700;border-radius:999px;padding:8px 16px;white-space:nowrap}
 #sfChart{flex:1;min-height:0;position:relative;touch-action:none;margin:4px 6px 0}#sfChart svg{width:100%;height:100%;display:block}
 #sfNote{font-size:12px;padding:2px 14px 6px;text-align:center}
 </style></head><body>
@@ -91,9 +91,9 @@ else if(r.km)out.parts.push(`every ${(+r.km).toLocaleString()} km — no odomete
 if(r.months&&ld){const d=new Date(ld);d.setMonth(d.getMonth()+ +r.months);const days=Math.round((d-new Date())/864e5);out.parts.push(`due ${d.toISOString().slice(0,10)} (${days<0?-days+' days overdue':days+' days'})`);if(days<0)out.st='over';else if(days<30&&out.st!='over')out.st='due'}
 else if(r.months)out.parts.push(`every ${r.months} months — no date yet`);return out}
 function chart(data,label,fmt){if(!data.length)return`<p class="muted">No data for ${label} yet.</p>`;const W=340,H=150,P=30,mx=Math.max(...data.map(d=>d.y))||1,bw=(W-P)/data.length;
-return`<svg viewBox="0 0 ${W} ${H+20}" role="img" aria-label="${label}"><line x1="${P}" y1="${H}" x2="${W}" y2="${H}" stroke="#cbd5e1"/>`+data.map((d,i)=>{const h=d.y/mx*(H-20);return`<rect x="${P+i*bw+2}" y="${H-h}" width="${Math.max(bw-4,2)}" height="${h}" rx="3" fill="#c2410c"><title>${d.x}: ${fmt(d.y)}</title></rect><text x="${P+i*bw+bw/2}" y="${H+14}" font-size="9" text-anchor="middle" fill="#64748b">${d.x}</text>`}).join('')+`<text x="2" y="12" font-size="9" fill="#64748b">${fmt(mx)}</text></svg>`}
+return`<svg viewBox="0 0 ${W} ${H+20}" role="img" aria-label="${label}"><line x1="${P}" y1="${H}" x2="${W}" y2="${H}" stroke="#cbd5e1"/>`+data.map((d,i)=>{const h=d.y/mx*(H-20);return`<rect x="${P+i*bw+2}" y="${H-h}" width="${Math.max(bw-4,2)}" height="${h}" rx="3" fill="#FF8A05"><title>${d.x}: ${fmt(d.y)}</title></rect><text x="${P+i*bw+bw/2}" y="${H+14}" font-size="9" text-anchor="middle" fill="#64748b">${d.x}</text>`}).join('')+`<text x="2" y="12" font-size="9" fill="#64748b">${fmt(mx)}</text></svg>`}
 function line(pts){if(pts.length<2)return'<p class="muted">Need at least 3 full-tank fill-ups with odometer readings for a consumption chart.</p>';const W=340,H=140,P=30,ys=pts.map(p=>p.l100),mn=Math.min(...ys)*.9,mx=Math.max(...ys)*1.1;
-const xy=pts.map((p,i)=>[P+i*(W-P-10)/(pts.length-1),H-(p.l100-mn)/(mx-mn||1)*(H-10)]);return`<svg viewBox="0 0 ${W} ${H+10}"><polyline fill="none" stroke="#c2410c" stroke-width="2" points="${xy.map(a=>a.join(',')).join(' ')}"/>${xy.map((a,i)=>`<circle cx="${a[0]}" cy="${a[1]}" r="3" fill="#c2410c"><title>${pts[i].date}: ${pts[i].l100.toFixed(1)} L/100km</title></circle>`).join('')}<text x="2" y="10" font-size="9" fill="#64748b">${mx.toFixed(1)}</text><text x="2" y="${H}" font-size="9" fill="#64748b">${mn.toFixed(1)}</text></svg>`}
+const xy=pts.map((p,i)=>[P+i*(W-P-10)/(pts.length-1),H-(p.l100-mn)/(mx-mn||1)*(H-10)]);return`<svg viewBox="0 0 ${W} ${H+10}"><polyline fill="none" stroke="#FF8A05" stroke-width="2" points="${xy.map(a=>a.join(',')).join(' ')}"/>${xy.map((a,i)=>`<circle cx="${a[0]}" cy="${a[1]}" r="3" fill="#FF8A05"><title>${pts[i].date}: ${pts[i].l100.toFixed(1)} L/100km</title></circle>`).join('')}<text x="2" y="10" font-size="9" fill="#64748b">${mx.toFixed(1)}</text><text x="2" y="${H}" font-size="9" fill="#64748b">${mn.toFixed(1)}</text></svg>`}
 function dash(){return firstRunBanner()+dash0()}
 function dash0(){const E=ent(),tot=E.reduce((s,e)=>s+cost(e),0),by=k=>E.filter(e=>e.kind===k).reduce((s,e)=>s+cost(e),0),fs=fuelStats(),odos=E.map(e=>+e.odo).filter(Boolean),dist=odos.length>1?Math.max(...odos)-Math.min(...odos):0,lit=E.filter(e=>e.kind==='fuel').reduce((s,e)=>s+(+e.litres||0),0);
 const m={};const now=new Date();for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);m[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')]=0}E.forEach(e=>{const k=e.date.slice(0,7);if(k in m)m[k]+=cost(e)});
@@ -332,12 +332,12 @@ const X=ms=>L+(ms-t0)/sp*(W-L-4),Y=v=>H-B-v/mx*(H-B-6);let g='';
 (t.stops||[]).forEach(s=>{const a=X(s.at),b=X(s.resumed||t1);g+=`<rect x="${a}" y="4" width="${Math.max(2,b-a)}" height="${H-B-4}" fill="#fde68a" opacity=".7"><title>Stop ${esc(stopTxt(s))}</title></rect>`});
 for(let v=0;v<=mx;v+=mx/4)g+=`<line x1="${L}" x2="${W-4}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="2" y="${Y(v)+3}" font-size="9" fill="#64748b">${Math.round(v)}</text>`;
 let path='',prev=null;tr.forEach(p=>{const gap=prev&&p[0]-prev[0]>120000;path+=(path===''||gap?'M':'L')+X(p[0]).toFixed(1)+','+Y(p[3]).toFixed(1)+' ';prev=p});
-return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Speed over time">${g}<path d="${path}" fill="none" stroke="#c2410c" stroke-width="1.6"/><text x="${L}" y="${H-4}" font-size="9" fill="#64748b">${fmtT(t0)}</text><text x="${W-4}" y="${H-4}" font-size="9" fill="#64748b" text-anchor="end">${fmtT(t1)}</text><text x="${W/2}" y="${H-4}" font-size="9" fill="#64748b" text-anchor="middle">km/h · yellow = stops</text></svg>`}
+return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Speed over time">${g}<path d="${path}" fill="none" stroke="#FF8A05" stroke-width="1.6"/><text x="${L}" y="${H-4}" font-size="9" fill="#64748b">${fmtT(t0)}</text><text x="${W-4}" y="${H-4}" font-size="9" fill="#64748b" text-anchor="end">${fmtT(t1)}</text><text x="${W/2}" y="${H-4}" font-size="9" fill="#64748b" text-anchor="middle">km/h · yellow = stops</text></svg>`}
 function routeSvg(t){const tr=t.track||[];if(tr.length<2)return'';const la=tr.map(p=>p[1]),lo=tr.map(p=>p[2]),mnA=Math.min.apply(null,la),mxA=Math.max.apply(null,la),mnO=Math.min.apply(null,lo),mxO=Math.max.apply(null,lo);
 const k=Math.cos((mnA+mxA)/2*Math.PI/180),W=340,H=220,P=10,sx=(mxO-mnO)*k||1e-6,sy=(mxA-mnA)||1e-6,sc=Math.min((W-2*P)/sx,(H-2*P)/sy);
 const pt=p=>[(P+(p[2]-mnO)*k*sc).toFixed(1),(H-P-(p[1]-mnA)*sc).toFixed(1)];const a=pt(tr[0]),b=pt(tr[tr.length-1]);
 const st=(t.stops||[]).filter(s=>s.lat!==''&&s.lat!=null).map(s=>{const q=pt([0,+s.lat,+s.lon]);return`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#f59e0b"><title>Stop ${esc(stopTxt(s))}</title></circle>`}).join('');
-return`<svg viewBox="0 0 ${W} ${H}" style="background:#fff6ee;border-radius:8px"><polyline fill="none" stroke="#c2410c" stroke-width="2" points="${tr.map(p=>pt(p).join(',')).join(' ')}"/>${st}<circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#0284c7"><title>Start</title></circle><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="#dc2626"><title>End</title></circle></svg>`}
+return`<svg viewBox="0 0 ${W} ${H}" style="background:#fff6ee;border-radius:8px"><polyline fill="none" stroke="#FF8A05" stroke-width="2" points="${tr.map(p=>pt(p).join(',')).join(' ')}"/>${st}<circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#0284c7"><title>Start</title></circle><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="#dc2626"><title>End</title></circle></svg>`}
 function trackHtml(t){const tr=t.track||[];if(!tr.length)return'<p class="muted">No GPS track recorded for this trip.</p>';const s=trackStats(t),f=tr[0],l=tr[tr.length-1];
 return`<div class="grid"><div class="stat"><b>${s.max.toFixed(0)} km/h</b><span>Max speed</span></div><div class="stat"><b>${s.avg.toFixed(0)} km/h</b><span>Avg moving speed (${dur(s.moving)})</span></div></div><div class="speedhead"><h2>Speed</h2>${(t.track||[]).filter(p=>p[3]!=null).length>1?`<button type="button" class="enlarge" data-speed="${t.id}" aria-label="Enlarge speed chart">⤢ Enlarge</button>`:""}</div>${speedSvg(t)}<h2>Route</h2>${routeSvg(t)}
 <p class="muted"><a href="https://www.google.com/maps/search/?api=1&query=${f[1]},${f[2]}" target="_blank">Start in Google Maps</a> · <a href="https://www.google.com/maps/search/?api=1&query=${l[1]},${l[2]}" target="_blank">End in Google Maps</a> · <a href="https://www.google.com/maps/dir/${f[1]},${f[2]}/${l[1]},${l[2]}" target="_blank">Directions</a></p>
@@ -349,10 +349,10 @@ return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Vehic
 
 function doImport(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.vehicles||!d.entries)throw 0;if(confirm('Replace all current data with this backup ('+d.vehicles.length+' vehicles, '+d.entries.length+' records, '+((d.trips||[]).length)+' trips)?')){d.reminders=d.reminders||[];delete d.firstRun;D=d;migrate();save();tab='dash';render();toast('Backup imported')}}catch(x){alert('Not a valid backup file')}})}
 function pickImport(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>doImport(i.files[0]);i.click()}
-function firstRunBanner(){if(!D.firstRun)return'';return`<div class="card" style="border:2px solid #c2410c"><h2>👋 Moving from the old file?</h2><p class="muted">Your records in the old vehicle-log.html don't carry over automatically. In the old file: More → Export JSON backup. Then tap Import here.</p><div style="display:flex;gap:8px"><button class="btn" type="button" style="flex:1" onclick="pickImport()">Import backup</button><button class="btn2" type="button" onclick="D.firstRun=false;save();render()">Start fresh</button></div></div>`}
+function firstRunBanner(){if(!D.firstRun)return'';return`<div class="card" style="border:2px solid #FF8A05"><h2>👋 Moving from the old file?</h2><p class="muted">Your records in the old vehicle-log.html don't carry over automatically. In the old file: More → Export JSON backup. Then tap Import here.</p><div style="display:flex;gap:8px"><button class="btn" type="button" style="flex:1" onclick="pickImport()">Import backup</button><button class="btn2" type="button" onclick="D.firstRun=false;save();render()">Start fresh</button></div></div>`}
 // service worker + update toast
 if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
-const ask=w=>{const t=document.createElement('div');t.innerHTML='New version available — <b>tap to update</b>';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#c2410c;color:#fff;padding:12px 16px;border-radius:10px;z-index:40;cursor:pointer';t.onclick=()=>{w.postMessage('SKIP_WAITING');t.remove()};document.body.appendChild(t)};
+const ask=w=>{const t=document.createElement('div');t.innerHTML='New version available — <b>tap to update</b>';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#FF8A05;color:#291800;padding:12px 16px;border-radius:10px;z-index:40;cursor:pointer';t.onclick=()=>{w.postMessage('SKIP_WAITING');t.remove()};document.body.appendChild(t)};
 if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
 reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
 setInterval(()=>reg.update().catch(()=>{}),3600000)}).catch(()=>{});
@@ -378,7 +378,7 @@ function saveHome(quiet){const la=pNum($('#hLat')&&$('#hLat').value),lo=pNum($('
 if(isNaN(la)||isNaN(lo)||Math.abs(la)>90||Math.abs(lo)>180){if(!quiet)homeShow('<p class="due">Enter a valid latitude and longitude (e.g. -22.639939 and 14.531845).</p>');return false}
 D.home={lat:la,lon:lo,r:r};save();
 const now=$('#hNow');if(now)now.textContent='✅ Home set: '+la.toFixed(6)+', '+lo.toFixed(6)+' (radius '+r+' m)';
-if(la>0&&lo>=10&&lo<=26)homeShow(`<p class="due">Did you mean <b>${(-la).toFixed(2)}</b> (south)? <button class="btn" type="button" id="hSouth">Yes</button></p>`);else homeShow('<p style="color:#c2410c">Saved ✓</p>');
+if(la>0&&lo>=10&&lo<=26)homeShow(`<p class="due">Did you mean <b>${(-la).toFixed(2)}</b> (south)? <button class="btn" type="button" id="hSouth">Yes</button></p>`);else homeShow('<p style="color:#8c4c03">Saved ✓</p>');
 if(!$('#hClr')){const sv=$('#hSave');if(sv)sv.insertAdjacentHTML('afterend','<button class="del" id="hClr" type="button">Clear</button>')}
 return true}
 function homeEditing(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#homeCard')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))}
@@ -446,7 +446,7 @@ for(let r=0;r<rows.length;r++){if(rows[r].every(p=>lx>p[1]+4||lx+w<p[0]-4)){row=
 if(row<0){hidden++;return}
 rows[row].push([lx,lx+w]);placed.push({i,x,lx,w,row,lab,d})});
 return{placed,hidden}}
-function speedArea(pts,X,Y,base){let area='',seg=[];const flush=()=>{if(seg.length>1)area+=`<path d="M${X(seg[0].c).toFixed(1)},${base} `+seg.map(p=>'L'+X(p.c).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')+` L${X(seg[seg.length-1].c).toFixed(1)},${base} Z" fill="#ea580c" opacity="0.15"/>`;seg=[]};
+function speedArea(pts,X,Y,base){let area='',seg=[];const flush=()=>{if(seg.length>1)area+=`<path d="M${X(seg[0].c).toFixed(1)},${base} `+seg.map(p=>'L'+X(p.c).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')+` L${X(seg[seg.length-1].c).toFixed(1)},${base} Z" fill="#FF8A05" opacity="0.15"/>`;seg=[]};
 pts.forEach(p=>{if(p.gap)flush();seg.push(p)});flush();return area}
 function speedSvg(t){const M=speedModel(t);if(!M)return'<p class="muted">No GPS speed data for this trip.</p>';
 const {st,C,parked,span,mx,pts,t0,t1}=M;
@@ -464,7 +464,7 @@ else g+=`<circle cx="${x.toFixed(1)}" cy="${TOP-11}" r="${tiny?1.8:2.4}" fill="#
 g+='</g>'});
 const path=pts.map((p,i)=>((i===0||p.gap)?'M':'L')+X(p.c).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
 const hid=P.hidden;
-return`<svg viewBox="0 0 ${W} ${H}" shape-rendering="geometricPrecision" role="img" aria-label="Speed over driving time">${g}${speedArea(pts,X,Y,base)}<path d="${path}" fill="none" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><text x="${L}" y="${H-5}" font-size="9" fill="#78716c">0</text><text x="${W-R}" y="${H-5}" font-size="9" fill="#78716c" text-anchor="end">${dur(span)} driving</text><text x="${(W+L)/2}" y="${H-5}" font-size="9" fill="#78716c" text-anchor="middle">km/h · driving time</text></svg>
+return`<svg viewBox="0 0 ${W} ${H}" shape-rendering="geometricPrecision" role="img" aria-label="Speed over driving time">${g}${speedArea(pts,X,Y,base)}<path d="${path}" fill="none" stroke="#FF8A05" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><text x="${L}" y="${H-5}" font-size="9" fill="#78716c">0</text><text x="${W-R}" y="${H-5}" font-size="9" fill="#78716c" text-anchor="end">${dur(span)} driving</text><text x="${(W+L)/2}" y="${H-5}" font-size="9" fill="#78716c" text-anchor="middle">km/h · driving time</text></svg>
 <p class="muted" style="margin:4px 0 0"><span style="color:#334155;font-weight:700">┊ P</span> = parked${st.length?` · <b>${st.length}</b> stop${st.length>1?'s':''}, <b>${dur(parked)}</b> parked (${st.map(o=>dur(o.b-o.a)).join(', ')}) · elapsed ${dur(t1-t0)}`:' · no stops during this trip'}${hid?`<br><span style="font-size:12px">${hid} short or crowded stop${hid>1?'s':''} shown as small markers only — tap <b>Enlarge</b> to see every label.</span>`:''}</p>`}
 
 // ---- full-screen landscape chart ----
@@ -504,7 +504,7 @@ g+=`<rect class="stoplab" x="${p.lx.toFixed(1)}" y="${ry}" width="${p.w.toFixed(
 else{g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${TOP-6}" y2="${base}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/><circle cx="${x.toFixed(1)}" cy="${TOP-8}" r="3" fill="#fff" stroke="#334155" stroke-width="1.5"/>`}
 g+='</g>'});
 const path=pts.map((p,i)=>((i===0||p.gap)?'M':'L')+X(p.c).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
-host.innerHTML=`<svg id="sfSvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="geometricPrecision" role="img" aria-label="Speed over driving time, enlarged">${g}${speedArea(pts,X,Y,base)}<path d="${path}" fill="none" stroke="#ea580c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><g id="sfCross" style="display:none"><line y1="${TOP}" y2="${base}" stroke="#9a3412" stroke-width="1.4"/><circle r="6" fill="#fff" stroke="#c2410c" stroke-width="3"/><g class="pill"><rect rx="8" height="46" fill="#7c2d12" opacity="0.95"/><text fill="#fff" font-size="15" font-weight="700" class="r1"></text><text fill="#ffedd5" font-size="12.5" class="r2"></text></g></g><rect x="${L}" y="0" width="${W-L-R}" height="${base}" fill="transparent"/></svg>`;
+host.innerHTML=`<svg id="sfSvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="geometricPrecision" role="img" aria-label="Speed over driving time, enlarged">${g}${speedArea(pts,X,Y,base)}<path d="${path}" fill="none" stroke="#FF8A05" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><g id="sfCross" style="display:none"><line y1="${TOP}" y2="${base}" stroke="#8c4c03" stroke-width="1.4"/><circle r="6" fill="#fff" stroke="#FF8A05" stroke-width="3"/><g class="pill"><rect rx="8" height="46" fill="#8c4c03" opacity="0.95"/><text fill="#fff" font-size="15" font-weight="700" class="r1"></text><text fill="#ffedd5" font-size="12.5" class="r2"></text></g></g><rect x="${L}" y="0" width="${W-L-R}" height="${base}" fill="transparent"/></svg>`;
 $('#sfNote').textContent=(P.hidden?`${P.hidden} stop marker${P.hidden>1?'s':''} without label · `:'')+'Drag or tap along the chart to read the speed, driving time and clock time at that point.';
 $('#sfSvg')._geo={M,X,Y,L,R,W,TOP,base,span}}
 function sfScrub(ev){const svg=$('#sfSvg');if(!svg||!svg._geo)return;const G=svg._geo,M=G.M;

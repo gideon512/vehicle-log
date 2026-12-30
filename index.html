@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=1.9"><link rel="apple-touch-icon" href="icon-192.png?v=1.9">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff3e8;color:#1c1917;padding-bottom:78px}
-header{background:#FF8A05;color:#291800;padding:12px 14px;position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center}
+header{background:#FF8A05;color:#291800;padding:calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center}
 header h1{font-size:18px;margin:0;flex:1}select,input,textarea,button{font:inherit}
 header select{max-width:55%;padding:6px;border-radius:8px;border:0}
 main{padding:12px;max-width:800px;margin:auto}.card{background:#fffbf7;border:1px solid #f6d8c0;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #29180014}
@@ -21,7 +21,11 @@ nav .nav-lab{line-height:1.1;white-space:nowrap}
 .tag{font-size:11px;padding:2px 7px;border-radius:9px;background:#ffedd5;color:#8c4c03}.fuel{background:#dbeafe}.service{background:#fed7aa;color:#8c4c03}.expense{background:#fef3c7}
 .over{color:#dc2626;font-weight:700}.warnbox{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}.warnbox.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}.warnbox button{margin-top:6px}.delarm{background:#7f1d1d!important;outline:3px solid #fca5a5}.badge-warn{font-size:11px;padding:2px 7px;border-radius:9px;background:#fee2e2;color:#b91c1c;font-weight:700;margin-left:4px}.needcls{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px;margin-bottom:12px;cursor:pointer;color:#8c4c03}.due{color:#d97706;font-weight:700}.ok{color:#8c4c03}
 label{display:block;font-size:13px;color:#475569;margin-top:8px}label input,label select,label textarea{width:100%;padding:9px;border:1px solid #f0cdb4;border-radius:8px;margin-top:3px;background:#fff}
-dialog{border:1px solid #f6d8c0;border-radius:14px;width:min(94vw,480px);padding:16px;background:#fffbf7;color:#1c1917}dialog::backdrop{background:#0006}
+dialog{border:1px solid #f6d8c0;border-radius:14px;width:min(94vw,480px);max-height:calc(100dvh - 28px);overflow:auto;padding:16px;background:#fffbf7;color:#1c1917}dialog::backdrop{background:#0006}
+.paused-banner{background:#fff7ed;border:2px solid #FF8A05;border-radius:14px;padding:12px;margin-bottom:12px;color:#291800;box-shadow:0 2px 6px #29180018}
+.paused-banner b{font-size:15px}.paused-banner .pb-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge-rev{font-size:11px;padding:2px 7px;border-radius:9px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:700;margin-left:4px}
+.dt-row{display:flex;gap:3px;align-items:center;margin-top:3px;flex-wrap:nowrap}.dt-row input,.dt-row select{width:auto;margin-top:0;padding:7px 3px;text-align:center;font-size:14px}.dt-row .dt-sep{color:#78716c;font-weight:700;padding:0 1px}
 .fab{position:fixed;right:16px;bottom:86px;width:56px;height:56px;border-radius:50%;font-size:28px;background:#FF8A05;color:#291800;border:0;box-shadow:0 3px 8px #0004}
 .filters{display:flex;gap:6px;margin-bottom:8px}.filters input,.filters select{min-width:0;}.filters input{flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px}.filters select{padding:8px;border-radius:8px;border:1px solid #cbd5e1}
 h2{font-size:16px;margin:0 0 8px}svg{width:100%;height:auto}
@@ -88,7 +92,7 @@ let ld=r.lastDate,lo=+r.lastOdo||0;if(all[0]){if(!ld||all[0].date>ld)ld=all[0].d
 const out={ld,lo,parts:[],st:'ok'},cur=maxOdo();
 if(r.km&&lo){const due=lo+ +r.km,left=due-cur;out.parts.push(`due at ${due.toLocaleString()} km (${left<0?Math.abs(left).toLocaleString()+' km overdue':left.toLocaleString()+' km left'})`);if(left<0)out.st='over';else if(left<1000&&out.st!='over')out.st='due'}
 else if(r.km)out.parts.push(`every ${(+r.km).toLocaleString()} km — no odometer recorded yet`);
-if(r.months&&ld){const d=new Date(ld);d.setMonth(d.getMonth()+ +r.months);const days=Math.round((d-new Date())/864e5);out.parts.push(`due ${d.toISOString().slice(0,10)} (${days<0?-days+' days overdue':days+' days'})`);if(days<0)out.st='over';else if(days<30&&out.st!='over')out.st='due'}
+if(r.months&&ld){const d=new Date(ld);d.setMonth(d.getMonth()+ +r.months);const days=Math.round((d-new Date())/864e5);out.parts.push(`due ${fmtD(d.getTime())} (${days<0?-days+' days overdue':days+' days'})`);if(days<0)out.st='over';else if(days<30&&out.st!='over')out.st='due'}
 else if(r.months)out.parts.push(`every ${r.months} months — no date yet`);return out}
 function chart(data,label,fmt){if(!data.length)return`<p class="muted">No data for ${label} yet.</p>`;const W=340,H=150,P=30,mx=Math.max(...data.map(d=>d.y))||1,bw=(W-P)/data.length;
 return`<svg viewBox="0 0 ${W} ${H+20}" role="img" aria-label="${label}"><line x1="${P}" y1="${H}" x2="${W}" y2="${H}" stroke="#cbd5e1"/>`+data.map((d,i)=>{const h=d.y/mx*(H-20);return`<rect x="${P+i*bw+2}" y="${H-h}" width="${Math.max(bw-4,2)}" height="${h}" rx="3" fill="#FF8A05"><title>${d.x}: ${fmt(d.y)}</title></rect><text x="${P+i*bw+bw/2}" y="${H+14}" font-size="9" text-anchor="middle" fill="#64748b">${d.x}</text>`}).join('')+`<text x="2" y="12" font-size="9" fill="#64748b">${fmt(mx)}</text></svg>`}
@@ -105,12 +109,12 @@ return`${rs.length?`<div class="card"><h2>⚠️ Attention</h2>${rs.map(([r,s])=
 <div class="card"><h2>Fuel consumption (L/100km)</h2>${line(fs.pts)}</div>
 <div class="card"><h2>Recent</h2>${E.slice(0,5).map(rowH).join('')||'<p class="muted">No entries yet. Tap + to add.</p>'}</div>`}
 function rowH(e){const t=e.kind==='fuel'?`Fuel ${(+e.litres).toFixed(2)} L${e.full?' (full)':''}`:e.kind==='service'?e.type:e.type||'Expense';
-return`<div class="row" data-id="${e.id}"><div><span class="tag ${e.kind}">${e.kind}</span> <b>${esc(t)}</b>${fuelWarn(e)?' <span class="badge-warn">⚠ Check decimal</span>':''}<div class="muted">${e.date}${e.odo?' · '+(+e.odo).toLocaleString()+' km':''}${e.workshop?' · '+esc(e.workshop):''}</div>${e.notes?`<div class="muted">${esc(e.notes)}</div>`:''}</div><b>${N(cost(e))}</b></div>`}
+return`<div class="row" data-id="${e.id}"><div><span class="tag ${e.kind}">${e.kind}</span> <b>${esc(t)}</b>${fuelWarn(e)?' <span class="badge-warn">⚠ Check decimal</span>':''}<div class="muted">${fmtD(e.date)}${e.odo?' · '+(+e.odo).toLocaleString()+' km':''}${e.workshop?' · '+esc(e.workshop):''}</div>${e.notes?`<div class="muted">${esc(e.notes)}</div>`:''}</div><b>${N(cost(e))}</b></div>`}
 function hist(){const q=filt.q.toLowerCase(),E=ent().filter(e=>(filt.k==='all'||e.kind===filt.k)&&(!q||JSON.stringify(e).toLowerCase().includes(q)));
 return`<div class="filters"><input id="q" placeholder="Search…" value="${esc(filt.q)}"><select id="k">${['all','fuel','service','expense'].map(k=>`<option ${filt.k===k?'selected':''}>${k}</option>`).join('')}</select></div><div class="card">${E.map(rowH).join('')||'<p class="muted">Nothing found.</p>'}<p class="muted">${E.length} entries · ${N(E.reduce((s,e)=>s+cost(e),0))}</p></div>`}
-function rem(){const R=D.reminders.filter(r=>r.v===D.cur);return`<div class="card"><h2>Reminders</h2><p class="muted">Based on last matching service entry (or a manual "last done") plus the interval. Km reminders need odometer readings.</p>${R.map(r=>{const s=remStatus(r);return`<div class="row" data-rid="${r.id}"><div><b>${esc(r.title)}</b><div class="muted">Last: ${s.ld||(s.lo?'date unknown':'never')}${s.lo?' @ '+s.lo.toLocaleString()+' km':''}</div><div class="${s.st}">${s.parts.join('; ')||'No interval'}</div>${r.note?`<div class="muted">${esc(r.note)}</div>`:''}</div><span class="${s.st}">${s.st==='over'?'OVERDUE':s.st==='due'?'DUE SOON':'OK'}</span></div>`}).join('')||'<p class="muted">None.</p>'}</div><button class="btn" id="addR">+ Add reminder</button>`}
+function rem(){const R=D.reminders.filter(r=>r.v===D.cur);return`<div class="card"><h2>Reminders</h2><p class="muted">Based on last matching service entry (or a manual "last done") plus the interval. Km reminders need odometer readings.</p>${R.map(r=>{const s=remStatus(r);return`<div class="row" data-rid="${r.id}"><div><b>${esc(r.title)}</b><div class="muted">Last: ${s.ld?fmtD(s.ld):(s.lo?'date unknown':'never')}${s.lo?' @ '+s.lo.toLocaleString()+' km':''}</div><div class="${s.st}">${s.parts.join('; ')||'No interval'}</div>${r.note?`<div class="muted">${esc(r.note)}</div>`:''}</div><span class="${s.st}">${s.st==='over'?'OVERDUE':s.st==='due'?'DUE SOON':'OK'}</span></div>`}).join('')||'<p class="muted">None.</p>'}</div><button class="btn" id="addR">+ Add reminder</button>`}
 function veh(){return`<div class="card"><h2>Vehicles</h2>${D.vehicles.map(v=>`<div class="row" data-vid="${v.id}"><div><b>${esc(v.name)}</b><div class="muted">${esc([v.reg,v.year].filter(Boolean).join(' · '))} ${D.entries.filter(e=>e.v===v.id).length} entries</div></div>${v.id===D.cur?'✅':''}</div>`).join('')}</div><button class="btn" id="addV">+ Add vehicle</button>`}
-function sett(){return`<div class="card" id="move"><h2>📦 Move data from old file</h2><p class="muted">This web app keeps its own storage, separate from the old vehicle-log.html file. To bring your records across:</p><ol style="padding-left:18px;font-size:14px"><li>Open the <b>old file</b> in Chrome (Downloads) → More → <b>Export JSON backup</b>.</li><li>Come back here → tap <b>Import backup</b> below and pick that file (it's in Downloads).</li></ol><button class="btn" type="button" onclick="pickImport()">Import backup</button></div><div class="card"><h2>Backup & export</h2><p class="muted">Data is stored only in this browser on this device. Export a backup regularly.</p><p><button class="btn" id="exJ">Export JSON backup</button></p><p><button class="btn2" id="exC">Export CSV (all vehicles)</button></p><p><label>Import JSON backup (replaces all data)<input type="file" id="imJ" accept=".json,application/json"></label></p><p><button class="del" id="wipe">Delete all data</button></p></div>`+homeCard()+`<div class="card" id="help"><h2>Help: automatic trips with MacroDroid (Android)</h2><ol style="padding-left:18px;font-size:14px;line-height:1.5">
+function sett(){return`<div class="card" id="move"><h2>📦 Move data from old file</h2><p class="muted">This web app keeps its own storage, separate from the old vehicle-log.html file. To bring your records across:</p><ol style="padding-left:18px;font-size:14px"><li>Open the <b>old file</b> in Chrome (Downloads) → More → <b>Export JSON backup</b>.</li><li>Come back here → tap <b>Import backup</b> below and pick that file (it's in Downloads).</li></ol><button class="btn" type="button" onclick="pickImport()">Import backup</button></div><div class="card"><h2>Backup & export</h2><p class="muted">Data is stored only in this browser on this device. Export a backup regularly.</p><p><button class="btn" id="exJ">Export JSON backup</button></p><p><button class="btn2" id="exC">Export CSV (all vehicles)</button></p><p><label>Import JSON backup (replaces all data)<input type="file" id="imJ" accept=".json,application/json"></label></p><p><button class="del" id="wipe">Delete all data</button></p></div>`+dtFmtCard()+homeCard()+`<div class="card" id="help"><h2>Help: automatic trips with MacroDroid (Android)</h2><ol style="padding-left:18px;font-size:14px;line-height:1.5">
 <li>Keep this file at <b>Download/vehicle-log.html</b> and open it in <b>Chrome</b> once (this is where your data lives).</li>
 <li>Install <b>MacroDroid</b> from the Play Store.</li>
 <li>New macro → Trigger: <b>Connectivity → Bluetooth event → Device connected</b> → pick your car radio.</li>
@@ -119,7 +123,7 @@ function sett(){return`<div class="card" id="move"><h2>📦 Move data from old f
 <li>Set <b>Home</b> above. Radio off away from home = a stop (trip paused); radio on again = trip resumes. Radio off at home = trip ends and you'll be asked Personal or Company. If you're not looking, the end time is kept and the question waits on the Trips tab.</li></ol>
 <p class="muted"><b>Limits:</b> GPS only counts while this page is open in front with the screen on (the app asks to keep the screen awake). If the phone locks or you switch apps, GPS stops; use the odometer km instead. Some Android/Chrome versions block opening <code>file://</code> links from other apps; if MacroDroid shows an error or Chrome opens a blank page, use the Start/End buttons, or host the file at an https address. Diesel litres and cost are <b>estimates</b> (km × average L/100km × last price). Data is stored only in Chrome on this phone — export backups.</p></div><div class="card muted">Install: in Chrome use ⋮ → "Add to Home screen"; in Safari use Share → "Add to Home Screen".</div>`}
 function render(){$('#vsel').innerHTML=D.vehicles.map(v=>`<option value="${v.id}" ${v.id===D.cur?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>No vehicle</option>';
-$('#app').innerHTML={dash,hist,trips,rem,veh,set:sett}[tab]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#fab').style.display=['dash','hist'].includes(tab)?'':'none';bind()}
+$('#app').innerHTML=pausedBanner()+{dash,hist,trips,rem,veh,set:sett}[tab]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#fab').style.display=['dash','hist'].includes(tab)?'':'none';bind()}
 function bind(){bindTrips();document.querySelectorAll('[data-id]').forEach(r=>r.onclick=()=>entryForm(D.entries.find(e=>e.id===r.dataset.id)));
 document.querySelectorAll('[data-rid]').forEach(r=>r.onclick=()=>remForm(D.reminders.find(e=>e.id===r.dataset.rid)));
 document.querySelectorAll('[data-vid]').forEach(r=>r.onclick=()=>vehForm(D.vehicles.find(e=>e.id===r.dataset.vid)));
@@ -169,9 +173,114 @@ $('#mk')&&($('#mk').onclick=()=>{D.cur=v.id;save();closeDlg();render()})}
 function migrate(){D.entries=D.entries||[];D.reminders=D.reminders||[];D.trips=D.trips||[];if(D.running===undefined)D.running=null;
 D.vehicles.forEach(v=>{if(v.defL100===undefined){v.defL100=/mu-?x/i.test(v.name)?9.5:'';if(v.defL100)v.defNote='Default 9.5 L/100km is an estimate until fuel fill-ups are logged'}if(v.defPrice===undefined)v.defPrice='';if(v.tankL===undefined&&/mu-?x/i.test(v.name||''))v.tankL=65})}
 migrate();save();
-const pad=n=>String(n).padStart(2,'0'),fmtT=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())},fmtD=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pad=n=>String(n).padStart(2,'0');
+const isoD=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const isoT=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+function detectDeviceDtFmt(){
+  try{if(typeof NAT!=='undefined'&&NAT&&NAT.deviceDateTimeFormat){const o=JSON.parse(NAT.deviceDateTimeFormat());return{dateOrder:o.dateOrder||'DMY',time24:!!o.is24}}}catch(e){}
+  let dateOrder='DMY',time24=true;
+  try{
+    const parts=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(2026,11,30));
+    const types=parts.map(p=>p.type).filter(t=>t==='day'||t==='month'||t==='year');
+    if(types[0]==='year')dateOrder='YMD';else if(types[0]==='month')dateOrder='MDY';else dateOrder='DMY';
+    const ro=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions();
+    if(typeof ro.hour12==='boolean')time24=!ro.hour12;
+  }catch(e){}
+  return{dateOrder,time24};
+}
+function getDtFmt(){const f=D.dtFmt;if(f&&f.mode==='manual')return{dateOrder:f.dateOrder||'DMY',time24:f.time24!==false};return detectDeviceDtFmt()}
+function fmtD(v){
+  if(v==null||v==='')return'';
+  let y,m,day;
+  if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)){y=v.slice(0,4);m=v.slice(5,7);day=v.slice(8,10)}
+  else{const d=new Date(v);if(isNaN(d))return String(v);y=String(d.getFullYear());m=pad(d.getMonth()+1);day=pad(d.getDate())}
+  const o=getDtFmt().dateOrder;
+  return o==='MDY'?m+'/'+day+'/'+y:o==='YMD'?y+'-'+m+'-'+day:day+'/'+m+'/'+y;
+}
+function fmtT(ms){
+  const d=new Date(ms);if(isNaN(d))return'';
+  const h=d.getHours(),mi=pad(d.getMinutes());
+  if(getDtFmt().time24)return pad(h)+':'+mi;
+  const ap=h>=12?'PM':'AM',h12=h%12||12;
+  return h12+':'+mi+' '+ap;
+}
+function fmtTS(ms){
+  const d=new Date(ms);if(isNaN(d))return'';
+  const h=d.getHours(),mi=pad(d.getMinutes()),s=pad(d.getSeconds());
+  if(getDtFmt().time24)return pad(h)+':'+mi+':'+s;
+  const ap=h>=12?'PM':'AM',h12=h%12||12;
+  return h12+':'+mi+':'+s+' '+ap;
+}
+function dtFmtCard(){
+  const cfg=D.dtFmt||{mode:'device',dateOrder:'DMY',time24:true};
+  const dev=detectDeviceDtFmt();
+  const now=Date.now();
+  const devDesc=(dev.dateOrder==='DMY'?'DD/MM/YYYY':dev.dateOrder==='MDY'?'MM/DD/YYYY':'YYYY-MM-DD')+' · '+(dev.time24?'24-hour':'12-hour');
+  return '<div class="card" id="dtFmtCard"><h2>🕒 Date &amp; time format</h2>'+
+    '<p class="muted">Applies to trips, Edit trip, charts, history, reminders and logs. Stored data and exports stay unchanged.</p>'+
+    '<label>Format mode<select id="dtMode">'+
+      '<option value="device"'+(cfg.mode!=='manual'?' selected':'')+'>Same as device ('+devDesc+')</option>'+
+      '<option value="manual"'+(cfg.mode==='manual'?' selected':'')+'>Manual</option>'+
+    '</select></label>'+
+    (cfg.mode==='manual'?
+      '<div class="grid">'+
+        '<label>Date order<select id="dtOrder">'+
+          '<option value="DMY"'+(cfg.dateOrder==='DMY'?' selected':'')+'>DD/MM/YYYY (30/12/2026)</option>'+
+          '<option value="MDY"'+(cfg.dateOrder==='MDY'?' selected':'')+'>MM/DD/YYYY (12/30/2026)</option>'+
+          '<option value="YMD"'+(cfg.dateOrder==='YMD'?' selected':'')+'>YYYY-MM-DD (2026-12-30)</option>'+
+        '</select></label>'+
+        '<label>Time format<select id="dtTime">'+
+          '<option value="24"'+(cfg.time24!==false?' selected':'')+'>24-hour (18:07)</option>'+
+          '<option value="12"'+(cfg.time24===false?' selected':'')+'>12-hour (6:07 PM)</option>'+
+        '</select></label>'+
+      '</div>':'')+
+    '<p class="muted" id="dtPreview" style="margin:8px 0 0">Preview: <b>'+fmtD(now)+', '+fmtT(now)+'</b></p></div>';
+}
+function dtField(name,label,ms){
+  const d=new Date(ms),f=getDtFmt();
+  const y=d.getFullYear(),mo=pad(d.getMonth()+1),da=pad(d.getDate()),h=d.getHours(),mi=pad(d.getMinutes());
+  const dIn='<input type="number" class="dt-d" data-dt="'+name+'" min="1" max="31" value="'+da+'" aria-label="'+label+' day" style="width:44px">';
+  const mIn='<input type="number" class="dt-m" data-dt="'+name+'" min="1" max="12" value="'+mo+'" aria-label="'+label+' month" style="width:44px">';
+  const yIn='<input type="number" class="dt-y" data-dt="'+name+'" min="2000" max="2099" value="'+y+'" aria-label="'+label+' year" style="width:64px">';
+  const datePart=f.dateOrder==='MDY'?mIn+'<span class="dt-sep">/</span>'+dIn+'<span class="dt-sep">/</span>'+yIn
+    :f.dateOrder==='YMD'?yIn+'<span class="dt-sep">-</span>'+mIn+'<span class="dt-sep">-</span>'+dIn
+    :dIn+'<span class="dt-sep">/</span>'+mIn+'<span class="dt-sep">/</span>'+yIn;
+  let timePart;
+  if(f.time24){
+    timePart='<input type="number" class="dt-h" data-dt="'+name+'" min="0" max="23" value="'+pad(h)+'" aria-label="'+label+' hour" style="width:44px"><span class="dt-sep">:</span><input type="number" class="dt-mi" data-dt="'+name+'" min="0" max="59" value="'+mi+'" aria-label="'+label+' minute" style="width:44px">';
+  }else{
+    const ap=h>=12?'PM':'AM',h12=h%12||12;
+    timePart='<input type="number" class="dt-h12" data-dt="'+name+'" min="1" max="12" value="'+pad(h12)+'" aria-label="'+label+' hour" style="width:44px"><span class="dt-sep">:</span><input type="number" class="dt-mi" data-dt="'+name+'" min="0" max="59" value="'+mi+'" aria-label="'+label+' minute" style="width:44px"><select class="dt-ap" data-dt="'+name+'" aria-label="'+label+' AM/PM"><option'+(ap==='AM'?' selected':'')+'>AM</option><option'+(ap==='PM'?' selected':'')+'>PM</option></select>';
+  }
+  return '<label>'+label+'<input type="hidden" name="'+name+'" value="'+isoD(ms)+'T'+isoT(ms)+'"><span class="dt-row" data-dtbox="'+name+'">'+datePart+'<span class="dt-sep">·</span>'+timePart+'</span></label>';
+}
+function syncDtField(name){
+  const box=document.querySelector('[data-dtbox="'+name+'"]');if(!box)return;
+  const g=cls=>{const el=box.querySelector('.'+cls);return el?el.value:''};
+  const y=Math.max(2000,Math.min(2099,+g('dt-y')||2026));
+  const mo=Math.max(1,Math.min(12,+g('dt-m')||1));
+  const da=Math.max(1,Math.min(31,+g('dt-d')||1));
+  const mi=Math.max(0,Math.min(59,+g('dt-mi')||0));
+  let h=0;
+  if(box.querySelector('.dt-h')){h=Math.max(0,Math.min(23,+g('dt-h')||0))}
+  else{let h12=Math.max(1,Math.min(12,+g('dt-h12')||12));const ap=g('dt-ap');h=(h12%12)+(ap==='PM'?12:0)}
+  const hid=box.parentElement.querySelector('input[type=hidden][name="'+name+'"]');
+  if(hid)hid.value=y+'-'+pad(mo)+'-'+pad(da)+'T'+pad(h)+':'+pad(mi);
+}
+document.addEventListener('input',e=>{const n=e.target&&e.target.dataset&&e.target.dataset.dt;if(n)syncDtField(n)});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t)return;
+  if(t.dataset&&t.dataset.dt)syncDtField(t.dataset.dt);
+  if(t.id==='dtMode'||t.id==='dtOrder'||t.id==='dtTime'){
+    const prev=D.dtFmt||{mode:'device',dateOrder:'DMY',time24:true};
+    const mode=$('#dtMode')?$('#dtMode').value:prev.mode;
+    const dateOrder=$('#dtOrder')?$('#dtOrder').value:prev.dateOrder;
+    const time24=$('#dtTime')?$('#dtTime').value==='24':prev.time24;
+    D.dtFmt={mode,dateOrder,time24};save();render();toast('Date & time format updated');
+  }
+});
 const dur=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+'h '+pad(m%60)+'m'};
-const toLocal=ms=>fmtD(ms)+'T'+fmtT(ms);
+const toLocal=ms=>isoD(ms)+'T'+isoT(ms);
 function curV(){return D.vehicles.find(v=>v.id===D.cur)||{}}
 function estRate(vid){const save=D.cur;D.cur=vid;const fs=fuelStats(),fu=ent().filter(e=>e.kind==='fuel'&&+e.price&&!(+e.price>100));D.cur=save;const v=D.vehicles.find(x=>x.id===vid)||{};
 return{l100:fs.avg||(+v.defL100||0),l100src:fs.avg?'fuel log':'default',price:fu.length?+fu[0].price:(+v.defPrice||0),pricesrc:fu.length?'last fill-up':'default'}}
@@ -208,7 +317,7 @@ if(R)h+=`<div id="live"></div><p class="muted">Start odometer: ${R.startOdo?(+R.
 else if(D.running)h+=`<p>A trip is running on another vehicle (${esc((D.vehicles.find(v=>v.id===D.running.v)||{}).name)}).</p>`;
 else h+=`<label><input type="checkbox" id="tGps" checked style="width:auto"> Track distance with GPS</label><button class="btn" id="tStart" style="width:100%;padding:14px;margin-top:8px">▶ Start trip</button>`;
 h+=`<p class="muted">Diesel estimate: ${r.l100?r.l100.toFixed(1)+' L/100km ('+r.l100src+')':'<b>no consumption set</b>'} · ${r.price?N(r.price)+'/L ('+r.pricesrc+')':'<b class="due">no diesel price set — add a fill-up or set a default price on the Vehicles tab</b>'}</p></div>`;
-const T=D.trips.filter(t=>t.v===D.cur&&(tf.use==='all'||t.use===tf.use)&&(!tf.from||fmtD(t.start)>=tf.from)&&(!tf.to||fmtD(t.start)<=tf.to)).sort((a,b)=>b.start-a.start);
+const T=D.trips.filter(t=>t.v===D.cur&&(tf.use==='all'||t.use===tf.use)&&(!tf.from||isoD(t.start)>=tf.from)&&(!tf.to||isoD(t.start)<=tf.to)).sort((a,b)=>b.start-a.start);
 const tot={Personal:{km:0,ms:0,l:0,c:0,n:0},Company:{km:0,ms:0,l:0,c:0,n:0}};T.forEach(t=>{const o=tot[t.use]||tot.Personal,e=est(t);o.km+=+t.km||0;o.ms+=t.end-t.start;o.l+=e.l;o.c+=e.c||0;o.n++});
 h+=`<div class="filters"><select id="tfU">${['all','Personal','Company'].map(k=>`<option ${tf.use===k?'selected':''}>${k}</option>`).join('')}</select><input type="date" id="tfF" value="${tf.from}" aria-label="From"><input type="date" id="tfT" value="${tf.to}" aria-label="To"></div>`;
 h+=`<div class="card"><h2>Totals (estimated diesel)</h2><div class="grid">${['Personal','Company'].map(k=>`<div class="stat"><span>${k} · ${tot[k].n} trips</span><b>${tot[k].km.toFixed(1)} km</b><span>${dur(tot[k].ms)} · ~${tot[k].l.toFixed(1)} L · ~${N(tot[k].c)}</span></div>`).join('')}</div><p><button class="btn2" id="tCsv">Export trips CSV (logbook)</button></p></div>`;
@@ -261,7 +370,7 @@ D.trips.push({id:uid(),v:R.v,start:R.start,end:R.ending,driveMs:dm,legs:R.legs,s
 null,()=>{toast('Trip not saved yet — tap "Finish trip" on the Trips tab');render()});kmLive(R.gps?gk:null)}
 const stopTxt=s=>fmtT(s.at)+'–'+(s.resumed?fmtT(s.resumed):'?')+(s.lat!==''&&s.lat!=null?' @ '+(+s.lat).toFixed(5)+','+(+s.lon).toFixed(5):'');
 const tDur=t=>t.driveMs!=null?t.driveMs:t.end-t.start;
-function tripForm(t){form(`<h2>Edit trip</h2>${(t.stops||[]).length?`<p class="muted"><b>Stops:</b><br>${t.stops.map(s=>esc(stopTxt(s))+(s.lat!==''?` <a href="https://maps.google.com/?q=${s.lat},${s.lon}" target="_blank">map</a>`:'')).join('<br>')}</p>`:''}<p class="muted">Driving ${dur(tDur(t))} · elapsed ${dur(t.end-t.start)}</p>${trackHtml(t)}`+F('start','Start',toLocal(t.start),'datetime-local','required')+F('end','End',toLocal(t.end),'datetime-local','required')+S('use','Use *',['Personal','Company'],t.use)+F('startOdo','Start odometer',t.startOdo,'number')+F('endOdo','End odometer',t.endOdo,'number')+F('km','Km driven',t.km,'number','step=0.1 min=0 required')+F('purpose','Purpose / destination',t.purpose)+`<label>Notes<textarea name="notes">${esc(t.notes)}</textarea></label>`,
+function tripForm(t){form(`<h2>Edit trip</h2>${t.needsReview?`<div class="warnbox"><b>⚠ Kept for review:</b> ${esc(t.reviewReason||'GPS could not fully verify movement — check and keep or delete.')}</div>`:''}${(t.stops||[]).length?`<p class="muted"><b>Stops:</b><br>${t.stops.map(s=>esc(stopTxt(s))+(s.lat!==''?` <a href="https://maps.google.com/?q=${s.lat},${s.lon}" target="_blank">map</a>`:'')).join('<br>')}</p>`:''}${(t.legs||[]).length>=2?`<p><button type="button" class="btn2" onclick="splitFinishedTrip('${t.id}')">✂ Split last drive into its own trip</button></p>`:''}<p class="muted">Driving ${dur(tDur(t))} · elapsed ${dur(t.end-t.start)}</p>${trackHtml(t)}`+dtField('start','Start',t.start)+dtField('end','End',t.end)+S('use','Use *',['Personal','Company'],t.use)+F('startOdo','Start odometer',t.startOdo,'number')+F('endOdo','End odometer',t.endOdo,'number')+F('km','Km driven',t.km,'number','step=0.1 min=0 required')+F('purpose','Purpose / destination',t.purpose)+`<label>Notes<textarea name="notes">${esc(t.notes)}</textarea></label>`,
 f=>{const ns=new Date(f.start).getTime(),ne=new Date(f.end).getTime();if(ns!==t.start||ne!==t.end){if(!t.legs||t.legs.length<2)t.driveMs=ne-ns}t.start=ns;t.end=ne;t.use=f.use;t.startOdo=f.startOdo;t.endOdo=f.endOdo;const nk=finalKm(f,null);if(nk!==+t.km&&$('#frm [name=km]').dataset.manual)t.kmSource='Manual';else if(nk!==+t.km)t.kmSource='Odometer';t.km=nk;t.purpose=f.purpose;t.notes=f.notes},()=>{D.trips=D.trips.filter(x=>x.id!==t.id)});kmLive(null);const gb=$('#gpxBtn');if(gb)gb.onclick=()=>dl('trip-'+fmtD(t.start)+'-'+fmtT(t.start).replace(':','')+'.gpx',gpx(t),'application/gpx+xml')}
 function liveUpd(){const el=$('#live');const R=D.running;if(!el||!R)return;const end=R.ending||Date.now();
 el.innerHTML=`<div class="grid"><div class="stat"><b>${dur(driveMs(R))}</b><span>Driving · elapsed ${dur(end-R.start)}</span></div><div class="stat"><b>${R.gps?(R.gpsKm||0).toFixed(1)+' km':'off'}</b><span>GPS distance${R.gps&&!R.paused?' · '+esc(R.gpsStatus||''):''}</span></div>${R.gps&&!R.paused?`<div class="stat"><b>${R.curKmh!=null?Math.round(R.curKmh)+' km/h':'—'}</b><span>Speed now</span></div><div class="stat"><b>${(R.track||[]).length}</b><span>Track points</span></div>`:''}</div>${R.stops.length?`<p class="muted">Stops: ${R.stops.map(s=>esc(stopTxt(s))).join(' · ')}</p>`:''}`}
@@ -273,12 +382,12 @@ h+=R.ending?`<button class="btn" id="tFin" style="width:100%;padding:14px">Finis
 else if(D.running)h+=`<p>A trip is running on another vehicle (${esc((D.vehicles.find(v=>v.id===D.running.v)||{}).name)}).</p>`;
 else h+=`<label style="font-size:15px;color:#0f172a"><input type="checkbox" id="tGps" checked style="width:auto"> 📡 Record GPS track (speed curve, route & km)</label><p class="muted" id="gpsPerm"></p><button class="btn" id="tStart" style="width:100%;padding:14px;margin-top:8px">▶ Start trip from home</button>`;
 h+=`<p class="muted">Diesel estimate: ${r.l100?r.l100.toFixed(1)+' L/100km ('+r.l100src+')':'<b>no consumption set</b>'} · ${r.price?N(r.price)+'/L ('+r.pricesrc+')':'<b class="due">no diesel price set — add a fill-up or set a default price on the Vehicles tab</b>'}</p></div>`;
-const T=D.trips.filter(t=>t.v===D.cur&&(tf.use==='all'||t.use===tf.use)&&(!tf.from||fmtD(t.start)>=tf.from)&&(!tf.to||fmtD(t.start)<=tf.to)).sort((a,b)=>b.start-a.start);
+const T=D.trips.filter(t=>t.v===D.cur&&(tf.use==='all'||t.use===tf.use)&&(!tf.from||isoD(t.start)>=tf.from)&&(!tf.to||isoD(t.start)<=tf.to)).sort((a,b)=>b.start-a.start);
 const tot={Personal:{km:0,ms:0,l:0,c:0,n:0},Company:{km:0,ms:0,l:0,c:0,n:0}};T.forEach(t=>{const o=tot[t.use]||tot.Personal,e=est(t);o.km+=+t.km||0;o.ms+=tDur(t);o.l+=e.l;o.c+=e.c||0;o.n++});
 h+=`<div class="filters"><select id="tfU">${['all','Personal','Company'].map(k=>`<option ${tf.use===k?'selected':''}>${k}</option>`).join('')}</select><input type="date" id="tfF" value="${tf.from}" aria-label="From"><input type="date" id="tfT" value="${tf.to}" aria-label="To"></div>`;
 h+=`<div class="card"><h2>Totals (estimated diesel)</h2><div class="grid">${['Personal','Company'].map(k=>`<div class="stat"><span>${k} · ${tot[k].n} trips</span><b>${tot[k].km.toFixed(1)} km</b><span>${dur(tot[k].ms)} driving · ~${tot[k].l.toFixed(1)} L · ~${N(tot[k].c)}</span></div>`).join('')}</div><p><button class="btn2" id="tCsv">Export trips CSV (logbook)</button></p></div>`;
 const pend=D.trips.filter(t=>t.v===D.cur&&!t.use);if(pend.length)h+=`<div class="needcls" id="needCls" role="button">${pend.length} trip${pend.length>1?'s':''} need${pend.length>1?'':'s'} classification — tap to finish or delete</div>`;
-h+=`<div class="card"><h2>Trips</h2>${T.map(t=>{const e=est(t),ns=(t.stops||[]).length;return`<div class="row" data-tid="${t.id}"><div><span class="tag ${t.use==='Company'?'service':'expense'}">${esc(t.use)}</span> <b>${(+t.km).toFixed(1)} km</b><div class="muted">${fmtD(t.start)} ${fmtT(t.start)}–${fmtT(t.end)} · ${dur(tDur(t))} driving${ns?' · '+ns+' stop'+(ns>1?'s':''):''}${t.startOdo?' · '+t.startOdo+'→'+(t.endOdo||'?'):''}</div>${t.purpose?`<div class="muted">${esc(t.purpose)}</div>`:''}</div><div style="text-align:right"><b>${e.c!=null?'~'+N(e.c):'—'}</b><div class="muted">~${e.l.toFixed(1)} L est.</div></div></div>`}).join('')||'<p class="muted">No trips yet.</p>'}</div>`;
+h+=`<div class="card"><h2>Trips</h2>${T.map(t=>{const e=est(t),ns=(t.stops||[]).length;return`<div class="row" data-tid="${t.id}"><div><span class="tag ${t.use==='Company'?'service':'expense'}">${esc(t.use||'Unclassified')}</span> <b>${(+t.km).toFixed(1)} km</b>${t.needsReview?'<span class="badge-rev">⚠ Review</span>':''}<div class="muted">${fmtD(t.start)} ${fmtT(t.start)}–${fmtT(t.end)} · ${dur(tDur(t))} driving${ns?' · '+ns+' stop'+(ns>1?'s':''):''}${t.startOdo?' · '+t.startOdo+'→'+(t.endOdo||'?'):''}</div>${t.purpose?`<div class="muted">${esc(t.purpose)}</div>`:''}</div><div style="text-align:right"><b>${e.c!=null?'~'+N(e.c):'—'}</b><div class="muted">~${e.l.toFixed(1)} L est.</div></div></div>`}).join('')||'<p class="muted">No trips yet.</p>'}</div>`;
 return h}
 function bindTrips(){if($('#tStart'))$('#tStart').onclick=()=>{const g=$('#tGps').checked;if(g&&navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>{},e=>{if(e.code===1)alert('Location is blocked. In Chrome tap the lock/info icon → Permissions → Location → Allow, then try again.')},{enableHighAccuracy:true,timeout:15000});startTrip(g);render()};if($('#gpsPerm')&&navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(r=>{const el=$('#gpsPerm');if(el)el.textContent=r.state==='denied'?'⚠️ Location is blocked for this page — allow it in Chrome site settings.':r.state==='prompt'?'Chrome will ask for location permission when you start.':'Location allowed. GPS records only while this page is open and the screen is on.'}).catch(()=>{});if($('#tRes'))$('#tRes').onclick=()=>{startTrip();render()};
 if($('#tStop'))$('#tStop').onclick=()=>endTrip('stop');if($('#tHome'))$('#tHome').onclick=()=>endTrip('home');if($('#tFin'))$('#tFin').onclick=endForm;
@@ -286,7 +395,7 @@ document.querySelectorAll('[data-tid]').forEach(r=>r.onclick=()=>tripForm(D.trip
 const nc=$('#needCls');if(nc)nc.onclick=()=>{const t=D.trips.filter(t=>t.v===D.cur&&!t.use).sort((a,b)=>a.start-b.start)[0];if(!t)return;if(typeof classify==='function'&&t.native)classify(t);else tripForm(t)};
 if($('#tfU')){$('#tfU').onchange=e=>{tf.use=e.target.value;render()};$('#tfF').onchange=e=>{tf.from=e.target.value;render()};$('#tfT').onchange=e=>{tf.to=e.target.value;render()};
 $('#tCsv').onclick=()=>{const c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',vn=id=>(D.vehicles.find(v=>v.id===id)||{}).name;
-dl('trips-'+today()+'.csv',['vehicle,date,start_time,end_time,driving_min,elapsed_min,legs,stops,odometer_start,odometer_end,km,km_source,use,purpose,notes,est_litres,est_cost_nad'].concat(D.trips.slice().sort((a,b)=>a.start-b.start).map(t=>{const e=est(t);return[vn(t.v),fmtD(t.start),fmtT(t.start),fmtT(t.end),Math.round(tDur(t)/60000),Math.round((t.end-t.start)/60000),(t.legs||[]).length||1,(t.stops||[]).map(stopTxt).join('; '),t.startOdo,t.endOdo,t.km,t.kmSource,t.use,t.purpose,t.notes,e.l.toFixed(2),e.c!=null?e.c.toFixed(2):''].map(c).join(',')})).join('\n'),'text/csv')}}
+dl('trips-'+today()+'.csv',['vehicle,date,start_time,end_time,driving_min,elapsed_min,legs,stops,odometer_start,odometer_end,km,km_source,use,purpose,notes,est_litres,est_cost_nad'].concat(D.trips.slice().sort((a,b)=>a.start-b.start).map(t=>{const e=est(t);return[vn(t.v),isoD(t.start),isoT(t.start),isoT(t.end),Math.round(tDur(t)/60000),Math.round((t.end-t.start)/60000),(t.legs||[]).length||1,(t.stops||[]).map(stopTxt).join('; '),t.startOdo,t.endOdo,t.km,t.kmSource,t.use,t.purpose,t.notes,e.l.toFixed(2),e.c!=null?e.c.toFixed(2):''].map(c).join(',')})).join('\n'),'text/csv')}}
 const hb=$('#hSet');if(hb){hb.onclick=async()=>{hb.textContent='Getting GPS…';const p=await getPos();if(!p){hb.textContent='📍 Set home to my current location';alert('Could not get your location. Allow location for Chrome, or type lat/lon.');return}$('#hLat').value=p.lat.toFixed(6);$('#hLon').value=p.lon.toFixed(6);saveHome();toast('Home set (±'+Math.round(p.acc)+' m)')};
 $('#hSave').onclick=saveHome;if($('#hClr'))$('#hClr').onclick=()=>{D.home=null;save();render()}}
 liveUpd()}
@@ -343,12 +452,51 @@ return`<div class="grid"><div class="stat"><b>${s.max.toFixed(0)} km/h</b><span>
 <p class="muted"><a href="https://www.google.com/maps/search/?api=1&query=${f[1]},${f[2]}" target="_blank">Start in Google Maps</a> · <a href="https://www.google.com/maps/search/?api=1&query=${l[1]},${l[2]}" target="_blank">End in Google Maps</a> · <a href="https://www.google.com/maps/dir/${f[1]},${f[2]}/${l[1]},${l[2]}" target="_blank">Directions</a></p>
 <button type="button" class="btn2" id="gpxBtn">Export GPX</button> <span class="muted">${tr.length} points${t.thinned?' (thinned to save space)':''}</span>`}
 function gpx(t){const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');const iso=ms=>new Date(ms).toISOString();
-return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Vehicle Log" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${x('Trip '+fmtD(t.start)+' '+fmtT(t.start))}</name><time>${iso(t.start)}</time></metadata>`+
+return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Vehicle Log" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${x('Trip '+isoD(t.start)+' '+isoT(t.start))}</name><time>${iso(t.start)}</time></metadata>`+
 (t.stops||[]).filter(s=>s.lat!=='').map(s=>`<wpt lat="${s.lat}" lon="${s.lon}"><time>${iso(s.at)}</time><name>${x('Stop '+stopTxt(s))}</name></wpt>`).join('')+
 `<trk><name>${x((t.use||'')+' '+(t.purpose||''))}</name><trkseg>`+(t.track||[]).map(p=>`<trkpt lat="${p[1]}" lon="${p[2]}"><time>${iso(p[0])}</time>${p[3]!=null?`<extensions><speed>${(p[3]/3.6).toFixed(2)}</speed></extensions>`:''}</trkpt>`).join('')+`</trkseg></trk></gpx>`}
 
 function doImport(f){if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.vehicles||!d.entries)throw 0;if(confirm('Replace all current data with this backup ('+d.vehicles.length+' vehicles, '+d.entries.length+' records, '+((d.trips||[]).length)+' trips)?')){d.reminders=d.reminders||[];delete d.firstRun;D=d;migrate();save();tab='dash';render();toast('Backup imported')}}catch(x){alert('Not a valid backup file')}})}
 function pickImport(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>doImport(i.files[0]);i.click()}
+function pausedBanner(){
+  const R=D.running;if(!R||!R.paused||R.ending)return'';
+  const legs=(R.legs||[]).length,stops=(R.stops||[]).length;
+  const lastStop=stops?R.stops[stops-1]:null;
+  const canSplit=legs>=2;
+  return '<div class="paused-banner" id="pausedBanner"><b>⏸ Open paused trip — '+(+(R.gpsKm||0)).toFixed(1)+' km</b>'+
+    '<div class="muted" style="color:#78350f;margin-top:2px">'+legs+' drive'+(legs===1?'':'s')+(lastStop&&lastStop.at?' · paused at '+fmtT(lastStop.at):'')+'. Waiting for you to resume or end it.</div>'+
+    '<div class="pb-act"><button class="btn" type="button" onclick="endTrip(\'home\')">⏹ End trip now</button>'+
+    (canSplit?'<button class="btn2" type="button" onclick="splitOpenTrip()">✂ Split last drive into its own trip</button>':'')+
+    '</div></div>';
+}
+function splitOpenTrip(){
+  if(typeof NAT!=='undefined'&&NAT&&NAT.cmd){
+    const r=NAT.cmd('split');toast(r==='split'?'Split into 2 separate trips':r);setTimeout(natSync,250);return;
+  }
+  const R=D.running;if(!R)return;
+  if(!R.paused)closeLeg(R,Date.now());
+  else if(R.stops&&R.stops.length&&!R.stops[R.stops.length-1].resumed)R.stops.pop();
+  const legs=R.legs||[];if(legs.length<2){endTrip('home');return}
+  const last=legs[legs.length-1],legs1=legs.slice(0,-1);
+  const stops1=(R.stops||[]).slice(0,Math.max(0,(R.stops||[]).length-1));
+  const tr=R.track||[],tr1=tr.filter(p=>p[0]<last.start),tr2=tr.filter(p=>p[0]>=last.start);
+  const km2=Math.round((+last.km||0)*10)/10,km1=Math.max(0,Math.round(((+R.gpsKm||0)-km2)*10)/10);
+  const d1=legs1.reduce((s,l)=>s+(l.end-l.start),0),d2=last.end-last.start;
+  D.trips.push({id:R.id||'t'+R.start,v:R.v||D.cur,start:R.start,end:legs1[legs1.length-1].end,driveMs:d1,legs:legs1,stops:stops1,track:tr1,gpsKm:km1,kmSource:'GPS',km:km1,use:'',purpose:'',notes:''});
+  D.trips.push({id:'t'+last.start+'s',v:R.v||D.cur,start:last.start,end:last.end,driveMs:d2,legs:[last],stops:[],track:tr2,gpsKm:km2,kmSource:'GPS',km:km2,use:'',purpose:'',notes:''});
+  D.running=null;save();render();toast('Split into 2 separate trips');
+}
+function splitFinishedTrip(id){
+  const t=D.trips.find(x=>x.id===id);if(!t||!t.legs||t.legs.length<2)return;
+  const last=t.legs[t.legs.length-1],legs1=t.legs.slice(0,-1);
+  const stops1=(t.stops||[]).slice(0,Math.max(0,(t.stops||[]).length-1));
+  const tr=t.track||[],tr1=tr.filter(p=>p[0]<last.start),tr2=tr.filter(p=>p[0]>=last.start);
+  const km2=Math.round((+last.km||0)*10)/10,km1=Math.max(0,Math.round(((+t.km||0)-km2)*10)/10);
+  const d1=legs1.reduce((s,l)=>s+(l.end-l.start),0),d2=last.end-last.start;
+  t.end=legs1[legs1.length-1].end;t.driveMs=d1;t.legs=legs1;t.stops=stops1;t.track=tr1;t.gpsKm=km1;t.km=km1;
+  D.trips.push({id:t.id+'_s',v:t.v,start:last.start,end:last.end,driveMs:d2,legs:[last],stops:[],track:tr2,gpsKm:km2,kmSource:t.kmSource||'GPS',km:km2,use:t.use||'',purpose:'',notes:'Split from merged trip'});
+  save();closeDlg();render();toast('Last leg split into its own trip');
+}
 function firstRunBanner(){if(!D.firstRun)return'';return`<div class="card" style="border:2px solid #FF8A05"><h2>👋 Moving from the old file?</h2><p class="muted">Your records in the old vehicle-log.html don't carry over automatically. In the old file: More → Export JSON backup. Then tap Import here.</p><div style="display:flex;gap:8px"><button class="btn" type="button" style="flex:1" onclick="pickImport()">Import backup</button><button class="btn2" type="button" onclick="D.firstRun=false;save();render()">Start fresh</button></div></div>`}
 // service worker + update toast
 if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
@@ -371,6 +519,8 @@ return`<div class="card" id="homeCard"><h2>🏠 Home</h2><p class="muted">Trips 
 <label>Longitude<span style="display:flex;gap:6px"><button type="button" class="btn2" id="hLonPM" title="Toggle minus" style="min-width:44px">±</button><input id="hLon" type="text" inputmode="text" autocomplete="off" value="${H.lon!=null?H.lon:''}" placeholder="14.5266"></span></label></div>
 <p class="muted" style="font-size:13px">Southern hemisphere (Namibia) latitude is <b>negative</b>, e.g. -22.64. Comma or dot decimals both work. Saves automatically.</p>
 <label>Radius (m)<input id="hR" type="text" inputmode="numeric" value="${H.r||300}"></label>
+<p class="muted" style="font-size:13px;margin:4px 0 0">Recommended: <b>100–300 m</b>. Phone GPS accuracy is typically ±5–20 m (worse in a driveway or carport).</p>
+${(H.r&&+H.r<50)?'<div class="warnbox" style="font-size:13px"><b>⚠ Small home radius ('+H.r+' m):</b> smaller than normal GPS error. Your saved value is kept, and the app automatically allows at least 35 m (or your radius + GPS accuracy) when checking if you are home so trips still end properly instead of staying paused.</div>':''}
 <div id="hMsg">${homeMsg}</div>
 <p style="display:flex;gap:8px"><button class="btn2" id="hSave" type="button">Save</button>${D.home?'<button class="del" id="hClr" type="button">Clear</button>':''}</p></div>`}
 function homeShow(msg){msg=msg||'';const m=$('#hMsg');if(msg===homeMsg&&m&&m.innerHTML)return;homeMsg=msg;if(m)m.innerHTML=homeMsg}
@@ -429,8 +579,8 @@ window.dockState=()=>icos.map(ic=>ic.style.transform);
 
 // ===== Vehicle Log 1.7: Speed chart (inline, non-overlapping stop labels) + landscape high-res enlarge =====
 function speedModel(t){const tr=(t.track||[]).filter(p=>p[3]!=null);if(tr.length<2)return null;
-const t0=t.start,t1=Math.max(t.end||0,tr[tr.length-1][0]);
-const st=(t.stops||[]).map(s=>({s:s,a:+s.at,b:Math.min(+(s.resumed||t1),t1)})).filter(o=>o.a&&o.b>=o.a).sort((x,y)=>x.a-y.a);
+const t0=tr[0][0],t1=tr[tr.length-1][0];
+const st=(t.stops||[]).map(s=>({s:s,a:Math.max(t0,+s.at),b:Math.min(+(s.resumed||t1),t1)})).filter(o=>o.a&&o.b>=o.a&&o.a<t1&&o.b>t0).sort((x,y)=>x.a-y.a);
 const C=ms=>{let off=0;for(const o of st){if(ms<=o.a)break;off+=Math.min(ms,o.b)-o.a}return ms-t0-off};
 const parked=st.reduce((n,o)=>n+(o.b-o.a),0),span=Math.max(1,C(t1));
 const mx=Math.max(20,Math.ceil(Math.max.apply(null,tr.map(p=>p[3]))/20)*20);
@@ -509,8 +659,13 @@ $('#sfNote').textContent=(P.hidden?`${P.hidden} stop marker${P.hidden>1?'s':''} 
 $('#sfSvg')._geo={M,X,Y,L,R,W,TOP,base,span}}
 function sfScrub(ev){const svg=$('#sfSvg');if(!svg||!svg._geo)return;const G=svg._geo,M=G.M;
 const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const m=svg.getScreenCTM();if(!m)return;const q=pt.matrixTransform(m.inverse());
-let c=(q.x-G.L)/(G.W-G.L-G.R)*G.span;c=Math.max(0,Math.min(G.span,c));
-const ps=M.pts;let v=ps.length?ps[0].v:0;for(let i=1;i<ps.length;i++){if(ps[i].c>=c){const a=ps[i-1],b=ps[i];v=b.gap?b.v:a.v+(b.v-a.v)*((c-a.c)/((b.c-a.c)||1));break}v=ps[i].v}
+const ps=M.pts;if(!ps.length)return;
+let c=(q.x-G.L)/(G.W-G.L-G.R)*G.span;
+c=Math.max(ps[0].c,Math.min(ps[ps.length-1].c,c));
+let v=ps[0].v;
+if(c<=ps[0].c){v=ps[0].v}
+else if(c>=ps[ps.length-1].c){v=ps[ps.length-1].v}
+else{for(let i=1;i<ps.length;i++){if(ps[i].c>=c){const a=ps[i-1],b=ps[i];v=b.gap?b.v:a.v+(b.v-a.v)*((c-a.c)/((b.c-a.c)||1));break}}}
 const x=G.X(c),y=G.Y(v),cr=$('#sfCross');cr.style.display='';const ln=cr.querySelector('line');ln.setAttribute('x1',x.toFixed(1));ln.setAttribute('x2',x.toFixed(1));
 const ci=cr.querySelector('circle');ci.setAttribute('cx',x.toFixed(1));ci.setAttribute('cy',y.toFixed(1));
 const r1=`${Math.round(v)} km/h`,r2=`${spdTick(c)} driving · ${fmtT(M.clock(c))}`;

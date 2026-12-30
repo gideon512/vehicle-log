@@ -40,7 +40,7 @@ a{color:#8c4c03}
 #sfTitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}#sfTitle>b{font-size:18px}
 #sfStats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}#sfStats span{background:#ffffff2e;border-radius:999px;padding:3px 10px;white-space:nowrap}#sfStats .sfdate{background:none;opacity:1}
 #sfClose{background:#fff;color:#8c4c03;font-weight:700;border-radius:999px;padding:8px 16px;white-space:nowrap}
-#sfChart{flex:1;min-height:0;position:relative;touch-action:none;margin:4px 6px 0}#sfChart svg{width:100%;height:100%;display:block}
+#sfChart{flex:1;min-height:0;position:relative;touch-action:none;margin:4px 6px 0}#sfChart svg{width:100%;height:100%;display:block}#sfChart{overflow-y:auto}
 #sfNote{font-size:12px;padding:2px 14px 6px;text-align:center}
 </style></head><body>
 <noscript><div style="background:#dc2626;color:#fff;padding:16px;font-size:16px">This app needs JavaScript. Open this file in Chrome (Android) or Safari (iPhone), not in the Google Drive or Files preview.</div></noscript>
@@ -370,7 +370,7 @@ D.trips.push({id:uid(),v:R.v,start:R.start,end:R.ending,driveMs:dm,legs:R.legs,s
 null,()=>{toast('Trip not saved yet — tap "Finish trip" on the Trips tab');render()});kmLive(R.gps?gk:null)}
 const stopTxt=s=>fmtT(s.at)+'–'+(s.resumed?fmtT(s.resumed):'?')+(s.lat!==''&&s.lat!=null?' @ '+(+s.lat).toFixed(5)+','+(+s.lon).toFixed(5):'');
 const tDur=t=>t.driveMs!=null?t.driveMs:t.end-t.start;
-function tripForm(t){form(`<h2>Edit trip</h2>${t.needsReview?`<div class="warnbox"><b>⚠ Kept for review:</b> ${esc(t.reviewReason||'GPS could not fully verify movement — check and keep or delete.')}</div>`:''}${(t.stops||[]).length?`<p class="muted"><b>Stops:</b><br>${t.stops.map(s=>esc(stopTxt(s))+(s.lat!==''?` <a href="https://maps.google.com/?q=${s.lat},${s.lon}" target="_blank">map</a>`:'')).join('<br>')}</p>`:''}${(t.legs||[]).length>=2?`<p><button type="button" class="btn2" onclick="splitFinishedTrip('${t.id}')">✂ Split last drive into its own trip</button></p>`:''}<p class="muted">Driving ${dur(tDur(t))} · elapsed ${dur(t.end-t.start)}</p>${trackHtml(t)}`+dtField('start','Start',t.start)+dtField('end','End',t.end)+S('use','Use *',['Personal','Company'],t.use)+F('startOdo','Start odometer',t.startOdo,'number')+F('endOdo','End odometer',t.endOdo,'number')+F('km','Km driven',t.km,'number','step=0.1 min=0 required')+F('purpose','Purpose / destination',t.purpose)+`<label>Notes<textarea name="notes">${esc(t.notes)}</textarea></label>`,
+function tripForm(t){form(`<h2>Edit trip</h2>${t.needsReview?`<div class="warnbox"><b>⚠ Kept for review:</b> ${esc(t.reviewReason||'GPS could not fully verify movement — check and keep or delete.')}</div>`:''}${(t.stops||[]).length?`<p class="muted"><b>Stops:</b><br>${t.stops.map(s=>esc(stopTxt(s))+(s.lat!==''?` <a href="https://maps.google.com/?q=${s.lat},${s.lon}" target="_blank">map</a>`:'')).join('<br>')}</p>`:''}${(t.legs||[]).length>=2?`<p><button type="button" class="btn2" onclick="splitFinishedTrip('${t.id}')">✂ Split last drive into its own trip</button></p>`:''}<p class="muted">Driving ${dur(tDur(t))} · elapsed ${dur(t.end-t.start)}</p>${stationarySummary(t)}${trackHtml(t)}`+dtField('start','Start',t.start)+dtField('end','End',t.end)+S('use','Use *',['Personal','Company'],t.use)+F('startOdo','Start odometer',t.startOdo,'number')+F('endOdo','End odometer',t.endOdo,'number')+F('km','Km driven',t.km,'number','step=0.1 min=0 required')+F('purpose','Purpose / destination',t.purpose)+`<label>Notes<textarea name="notes">${esc(t.notes)}</textarea></label>`,
 f=>{const ns=new Date(f.start).getTime(),ne=new Date(f.end).getTime();if(ns!==t.start||ne!==t.end){if(!t.legs||t.legs.length<2)t.driveMs=ne-ns}t.start=ns;t.end=ne;t.use=f.use;t.startOdo=f.startOdo;t.endOdo=f.endOdo;const nk=finalKm(f,null);if(nk!==+t.km&&$('#frm [name=km]').dataset.manual)t.kmSource='Manual';else if(nk!==+t.km)t.kmSource='Odometer';t.km=nk;t.purpose=f.purpose;t.notes=f.notes},()=>{D.trips=D.trips.filter(x=>x.id!==t.id)});kmLive(null);const gb=$('#gpxBtn');if(gb)gb.onclick=()=>dl('trip-'+fmtD(t.start)+'-'+fmtT(t.start).replace(':','')+'.gpx',gpx(t),'application/gpx+xml')}
 function liveUpd(){const el=$('#live');const R=D.running;if(!el||!R)return;const end=R.ending||Date.now();
 el.innerHTML=`<div class="grid"><div class="stat"><b>${dur(driveMs(R))}</b><span>Driving · elapsed ${dur(end-R.start)}</span></div><div class="stat"><b>${R.gps?(R.gpsKm||0).toFixed(1)+' km':'off'}</b><span>GPS distance${R.gps&&!R.paused?' · '+esc(R.gpsStatus||''):''}</span></div>${R.gps&&!R.paused?`<div class="stat"><b>${R.curKmh!=null?Math.round(R.curKmh)+' km/h':'—'}</b><span>Speed now</span></div><div class="stat"><b>${(R.track||[]).length}</b><span>Track points</span></div>`:''}</div>${R.stops.length?`<p class="muted">Stops: ${R.stops.map(s=>esc(stopTxt(s))).join(' · ')}</p>`:''}`}
@@ -448,7 +448,7 @@ const pt=p=>[(P+(p[2]-mnO)*k*sc).toFixed(1),(H-P-(p[1]-mnA)*sc).toFixed(1)];cons
 const st=(t.stops||[]).filter(s=>s.lat!==''&&s.lat!=null).map(s=>{const q=pt([0,+s.lat,+s.lon]);return`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#f59e0b"><title>Stop ${esc(stopTxt(s))}</title></circle>`}).join('');
 return`<svg viewBox="0 0 ${W} ${H}" style="background:#fff6ee;border-radius:8px"><polyline fill="none" stroke="#FF8A05" stroke-width="2" points="${tr.map(p=>pt(p).join(',')).join(' ')}"/>${st}<circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#0284c7"><title>Start</title></circle><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="#dc2626"><title>End</title></circle></svg>`}
 function trackHtml(t){const tr=t.track||[];if(!tr.length)return'<p class="muted">No GPS track recorded for this trip.</p>';const s=trackStats(t),f=tr[0],l=tr[tr.length-1];
-return`<div class="grid"><div class="stat"><b>${s.max.toFixed(0)} km/h</b><span>Max speed</span></div><div class="stat"><b>${s.avg.toFixed(0)} km/h</b><span>Avg moving speed (${dur(s.moving)})</span></div></div><div class="speedhead"><h2>Speed</h2>${(t.track||[]).filter(p=>p[3]!=null).length>1?`<button type="button" class="enlarge" data-speed="${t.id}" aria-label="Enlarge speed chart">⤢ Enlarge</button>`:""}</div>${speedSvg(t)}<h2>Route</h2>${routeSvg(t)}
+return`<div class="grid"><div class="stat"><b>${s.max.toFixed(0)} km/h</b><span>Max speed</span></div><div class="stat"><b>${s.avg.toFixed(0)} km/h</b><span>Avg moving speed (${dur(s.moving)})</span></div></div><div class="speedhead"><h2>Speed</h2>${speedModel(t)?`<button type="button" class="enlarge" data-speed="${t.id}" aria-label="Enlarge speed chart">⤢ Enlarge</button>`:""}</div>${speedSvg(t)}<h2>Route</h2>${routeSvg(t)}
 <p class="muted"><a href="https://www.google.com/maps/search/?api=1&query=${f[1]},${f[2]}" target="_blank">Start in Google Maps</a> · <a href="https://www.google.com/maps/search/?api=1&query=${l[1]},${l[2]}" target="_blank">End in Google Maps</a> · <a href="https://www.google.com/maps/dir/${f[1]},${f[2]}/${l[1]},${l[2]}" target="_blank">Directions</a></p>
 <button type="button" class="btn2" id="gpxBtn">Export GPX</button> <span class="muted">${tr.length} points${t.thinned?' (thinned to save space)':''}</span>`}
 function gpx(t){const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');const iso=ms=>new Date(ms).toISOString();
@@ -578,44 +578,301 @@ window.dockState=()=>icos.map(ic=>ic.style.transform);
 })();
 
 // ===== Vehicle Log 1.7: Speed chart (inline, non-overlapping stop labels) + landscape high-res enlarge =====
-function speedModel(t){const tr=(t.track||[]).filter(p=>p[3]!=null);if(tr.length<2)return null;
-const t0=tr[0][0],t1=tr[tr.length-1][0];
-const st=(t.stops||[]).map(s=>({s:s,a:Math.max(t0,+s.at),b:Math.min(+(s.resumed||t1),t1)})).filter(o=>o.a&&o.b>=o.a&&o.a<t1&&o.b>t0).sort((x,y)=>x.a-y.a);
-const C=ms=>{let off=0;for(const o of st){if(ms<=o.a)break;off+=Math.min(ms,o.b)-o.a}return ms-t0-off};
-const parked=st.reduce((n,o)=>n+(o.b-o.a),0),span=Math.max(1,C(t1));
-const mx=Math.max(20,Math.ceil(Math.max.apply(null,tr.map(p=>p[3]))/20)*20);
-const pts=[];let prev=null;tr.forEach(p=>{if(st.some(o=>p[0]>o.a&&p[0]<o.b))return;const gap=!!(prev&&(p[0]-prev[0]>120000&&!st.some(o=>prev[0]<=o.a&&p[0]>=o.b)));pts.push({c:C(p[0]),v:+p[3],t:p[0],gap:gap});prev=p});
-const clock=c=>{let add=0;for(const o of st){if(c>=C(o.a)-1)add+=o.b-o.a;else break}return Math.min(t0+c+add,t1)};
-return{t,tr,st,C,parked,span,mx,pts,t0,t1,clock}}
+function speedModel(t){
+const valid=p=>Array.isArray(p)&&p[0]!=null&&Number.isFinite(+p[0])&&p[3]!=null&&p[3]!==''&&Number.isFinite(+p[3]);
+const tr=(t.track||[]).filter(valid).slice().sort((a,b)=>+a[0]-(+b[0]));if(!tr.length)return null;
+const time=x=>x!=null&&x!==''&&Number.isFinite(+x)&&+x>0;
+const recorded=(t.legs||[]).filter(l=>l&&time(l.start)&&time(l.end)&&+l.end>=+l.start).slice().sort((a,b)=>+a.start-(+b.start));
+const live=typeof D!=='undefined'&&D&&D.running===t;
+let start=time(t.start)?+t.start:recorded.length?+recorded[0].start:+tr[0][0];
+let end=time(t.end)?+t.end:live?(t.paused&&recorded.length?+recorded[recorded.length-1].end:Date.now()):recorded.length?+recorded[recorded.length-1].end:+tr[tr.length-1][0];
+if(end<start)end=Math.max(start,+tr[tr.length-1][0]);
+let source=(t.stops||[]).filter(s=>s&&time(s.at));
+if(!source.length&&recorded.length>1)source=recorded.slice(1).map((l,i)=>({at:+recorded[i].end,resumed:+l.start})).filter(s=>s.resumed>=s.at);
+const st=[];
+source.slice().sort((x,y)=>+x.at-(+y.at)).forEach(s=>{
+ const a=Math.max(start,+s.at),b=Math.min(time(s.resumed)?+s.resumed:end,end);
+ if(a>end||b<start||b<a||(a===end&&time(s.resumed)))return;
+ const last=st[st.length-1];if(last&&a<last.b){(last.extra=last.extra||[]).push({s:s,a:a,b:b});last.b=Math.max(last.b,b);return}
+ st.push({s:s,a:a,b:b});
+});
+const lg=[];let cursor=start;
+st.forEach(o=>{lg.push({a:cursor,b:o.a,p:[],stop:o});cursor=o.b});
+if(!st.length||cursor<end||time(st[st.length-1].s.resumed))lg.push({a:cursor,b:end,p:[]});
+if(!lg.length)lg.push({a:start,b:end,p:[]});
+
+// Use recorded leg boundaries for intermediate legs when they agree with the stops.
+if(recorded.length){
+ lg.forEach((l,i)=>{
+  if(i>0){const prev=lg[i-1].stop;const m=recorded.find(r=>+r.start>=prev.a&&Math.abs(+r.start-prev.b)<=1000);
+   if(m&&+m.start<=l.b){l.a=+m.start;prev.b=+m.start}}
+ });
+}
+
+tr.forEach(p=>{const ms=+p[0];let i=-1;
+ if(ms<lg[0].a)i=0;
+ else if(ms>lg[lg.length-1].b)i=lg.length-1;
+ else{let lo=0,hi=lg.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(ms<=lg[mid].b)hi=mid;else lo=mid+1}
+  if(ms>=lg[lo].a&&ms<=lg[lo].b)i=lo;
+  else{for(let k=1;k<lg.length;k++){if(ms<lg[k].a&&lg[k].a-ms<=1000){i=k;break}}}}
+ if(i>=0)lg[i].p.push({t:ms,v:+p[3],est:false,estimated:false,gap:false});
+});
+
+// Display-only estimates. Nothing here is written back to the trip.
+const LIMIT=60000;
+const run=v=>Math.round(Math.max(5000,Math.min(20000,Math.abs(v)/3.6/0.8*1000)));
+const E=(ms,v=0)=>({t:ms,v:v,est:true,estimated:true,gap:false});
+const pts=[];let offset=0;
+lg.forEach((l,i)=>{
+ const a=l.a,b=l.b,p=l.p,out=[];
+ let da=a,db=b;
+ const active=live&&i===lg.length-1&&!t.paused&&!t.ending;
+ if(!p.length){
+   out.push(E(a));if(b>a)out.push(E(b));
+ }else{
+  const f=p[0],gap=f.t-a;
+  if(f.v>=0&&f.v<=1){
+   // Recorded stationary start: align the display with the measured reading.
+   if(f.t>a)da=f.t;
+  }else if(gap>=1000&&gap<=LIMIT){
+   out.push(E(a));
+  }else if(gap>LIMIT){
+   out.push(E(a));out.push(E(f.t-run(f.v)));
+  }else{
+   let z=f.t-run(f.v);
+   if(i>0&&z<lg[i-1].db){z=lg[i-1].db;if(z>=f.t){z=f.t-Math.min(run(f.v),1000)}}
+   da=Math.min(a,z);out.push(E(z));
+  }
+  p.forEach((q,j)=>{const c=Object.assign({},q);if(j===0)c.est=out.length>0;else c.gap=q.t-p[j-1].t>120000;out.push(c)});
+  if(!active){
+   const z=p[p.length-1],eg=b-z.t;
+   if(z.v>=0&&z.v<=1){if(z.t<b)db=Math.max(da,z.t)}
+   else if(eg>=1000&&eg<=LIMIT)out.push(E(b));
+   else if(eg>LIMIT){out.push(E(z.t+run(z.v)));out.push(E(b))}
+   else{
+    let e=z.t+run(z.v);
+    if(i<lg.length-1){const next=lg[i+1];const limit=next.p.length?next.p[0].t:next.b;
+      if(limit>z.t)e=Math.min(e,z.t+(limit-z.t)/2);}
+    out.push(E(e));db=Math.max(b,e);
+   }
+  }
+  da=Math.min(da,out[0].t);db=Math.max(db,out[out.length-1].t);
+ }
+ l.da=da;l.db=db;l.c0=offset;l.c1=offset+(db-da);offset=l.c1;
+ out.forEach((q,j)=>{q.c=l.c0+(q.t-da);q.leg=i;
+  if(j===0&&pts.length){const prev=pts[pts.length-1];if(prev.v!==q.v&&!(prev.v>=0&&prev.v<=1&&q.v>=0&&q.v<=1))q.gap=true;else q.est=!!(prev.estimated||q.estimated);}
+  pts.push(q);
+ });
+ if(l.stop)l.stop.c=l.c1;
+});
+const t0=lg[0].da,t1=lg[lg.length-1].db,span=Math.max(1,offset);
+const recordedSpan=lg.reduce((n,l)=>n+(l.b-l.a),0);
+const total=t.driveMs!=null&&Number.isFinite(+t.driveMs)?+t.driveMs:recordedSpan;
+const parked=st.reduce((n,o)=>n+(o.b-o.a),0);
+const mx=Math.max(20,Math.ceil(tr.reduce((m,p)=>Math.max(m,+p[3]),0)/20)*20);
+const C=ms=>{for(let i=0;i<lg.length;i++){const l=lg[i];if(ms<=l.db)return l.c0+Math.max(0,ms-l.da)}return offset};
+st.forEach(o=>{if(o.c==null)o.c=C(o.a)});
+const clock=c=>{for(let i=0;i<lg.length;i++){const l=lg[i];if(c<l.c1||i===lg.length-1)return l.da+Math.max(0,Math.min(c-l.c0,l.db-l.da))}return t1};
+const displayStops=[];st.forEach(o=>{displayStops.push(o);(o.extra||[]).forEach(e=>{e.c=o.c;displayStops.push(e)})});const model={t,tr,st:displayStops,C,parked,span,mx,pts,t0,t1,clock,lg,total,recordedSpan};model.stationary=speedStationary(t,model);return model}
+
+function speedRead(M,c){const ps=M.pts;if(!ps.length)return null;
+c=Math.max(ps[0].c,Math.min(ps[ps.length-1].c,c));
+if(c===ps[0].c)return{c:c,v:ps[0].v,t:ps[0].t,estimated:!!ps[0].estimated};
+let lo=1,hi=ps.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(ps[mid].c>=c)hi=mid;else lo=mid+1}
+const a=ps[lo-1],b=ps[lo];
+if(b.gap){const q=(c-a.c<=b.c-c)?a:b;return{c:q.c,v:q.v,t:q.t,estimated:!!q.estimated}}
+if(c===b.c)return{c:c,v:b.v,t:b.t,estimated:!!b.estimated};
+const f=(c-a.c)/((b.c-a.c)||1);
+return{c:c,v:a.v+(b.v-a.v)*f,t:a.t+(b.t-a.t)*f,estimated:!!b.est}}
+
+function speedPath(pts,X,Y){let normal='',estimated='';let last='';
+for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(b.gap){last='';continue}
+ const xy=p=>X(p.c).toFixed(1)+','+Y(p.v).toFixed(1),kind=b.est?'e':'n';
+ const seg=(last===kind?'':'M'+xy(a)+' ')+'L'+xy(b)+' ';
+ if(b.est)estimated+=seg;else normal+=seg;last=kind}
+return{normal:normal.trim(),estimated:estimated.trim()}}
+
 function spdTick(ms){const m=Math.round(ms/60000);return m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+pad(m%60)+'m':'')}
-function placeStopLabels(M,X,opt){const rows=Array.from({length:opt.rows},()=>[]),placed=[];let hidden=0;
-M.st.forEach((o,i)=>{const d=o.b-o.a;if(d<60000&&!opt.labelTiny){hidden++;return}
-const lab='P '+dur(d),w=lab.length*opt.fs*0.6+12,x=X(o.a);
-let lx=Math.max(opt.left,Math.min(x-w/2,opt.right-w));let row=-1;
-for(let r=0;r<rows.length;r++){if(rows[r].every(p=>lx>p[1]+4||lx+w<p[0]-4)){row=r;break}}
-if(row<0){hidden++;return}
-rows[row].push([lx,lx+w]);placed.push({i,x,lx,w,row,lab,d})});
-return{placed,hidden}}
-function speedArea(pts,X,Y,base){let area='',seg=[];const flush=()=>{if(seg.length>1)area+=`<path d="M${X(seg[0].c).toFixed(1)},${base} `+seg.map(p=>'L'+X(p.c).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')+` L${X(seg[seg.length-1].c).toFixed(1)},${base} Z" fill="#FF8A05" opacity="0.15"/>`;seg=[]};
-pts.forEach(p=>{if(p.gap)flush();seg.push(p)});flush();return area}
+
+function placeStopLabels(M,X,opt){
+ const rows=Array.from({length:opt.rows},()=>[]),placed=[],grouped=new Set();let hidden=0;
+ const items=[];
+ // Group nearby short stops for display only. The stored stop list is unchanged.
+ const used=new Set();
+ M.st.forEach((o,i)=>{
+  if(used.has(i))return;
+  if(o.b-o.a<60000){
+   const cluster=[i];let last=X(o.a);
+   for(let j=i+1;j<M.st.length;j++){
+    const q=M.st[j],x=X(q.a);
+    if(x-last>Math.max(28,opt.fs*5)||x-X(o.a)>Math.max(80,opt.fs*12))break;
+    if(!used.has(j)&&q.b-q.a<60000){cluster.push(j);last=x}
+   }
+   if(cluster.length>1){
+    cluster.forEach(j=>{used.add(j);grouped.add(j)});
+    const xs=cluster.map(j=>X(M.st[j].a));
+    items.push({i:i,ids:cluster,x:(Math.min(...xs)+Math.max(...xs))/2,lab:cluster.length+' short stops',priority:1});
+    return;
+   }
+  }
+  used.add(i);
+  if(o.b-o.a<60000&&!opt.labelTiny){hidden++;return}
+  items.push({i:i,ids:[i],x:X(o.a),lab:'P '+dur(o.b-o.a),priority:o.b-o.a>=60000?0:2});
+ });
+ items.sort((a,b)=>a.priority-b.priority||a.x-b.x);
+ items.forEach(it=>{
+  const w=it.lab.length*opt.fs*.62+12,x=it.x;
+  const lx=Math.max(opt.left,Math.min(x-w/2,opt.right-w));let row=-1;
+  for(let r=0;r<rows.length;r++){if(rows[r].every(p=>lx>p[1]+4||lx+w<p[0]-4)){row=r;break}}
+  if(row<0){hidden+=it.ids.length;return}
+  rows[row].push([lx,lx+w]);
+  const first=M.st[it.i];
+  placed.push({i:it.i,ids:it.ids,x:x,lx:lx,w:w,row:row,lab:it.lab,d:first.b-first.a,group:it.ids.length>1});
+ });
+ const hiddenCount=placed.reduce((n,p)=>n+p.ids.length,0);
+ hidden=M.st.length-hiddenCount;
+ return{placed,hidden,grouped};
+}
+
+
+function speedWarningMin(){
+ try{if(typeof NAT!=='undefined'&&NAT&&NAT.alarmSettings){const a=JSON.parse(NAT.alarmSettings());if(+a.warnMin>0)return +a.warnMin}}catch(e){}
+ return 5;
+}
+function stationaryDuration(ms){const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+'h '+pad(m%60)+'m'}
+function speedStationary(t,M){
+ const threshold=speedWarningMin()*60000,MAXGAP=90000;
+ const raw=(t.track||[]).filter(p=>Array.isArray(p)&&p[0]!=null&&Number.isFinite(+p[0])).slice().sort((a,b)=>+a[0]-(+b[0]));
+ const acc=p=>p[4]!=null&&Number.isFinite(+p[4])&&+p[4]>0?+p[4]:10;
+ const hasPos=p=>p[1]!=null&&p[2]!=null&&p[1]!==''&&p[2]!==''&&Number.isFinite(+p[1])&&Number.isFinite(+p[2]);
+ const dist=(a,b)=>{if(!hasPos(a)||!hasPos(b))return 0;const R=6371000,r=Math.PI/180,dl=(+b[1]-(+a[1]))*r,dn=(+b[2]-(+a[2]))*r;
+  const x=Math.sin(dl/2)**2+Math.cos(+a[1]*r)*Math.cos(+b[1]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)))};
+ const speed=p=>p[3]!=null&&p[3]!==''&&Number.isFinite(+p[3])?+p[3]:null;
+ const out=[],byLeg=M.lg.map(()=>[]);
+ let li0=0;
+ raw.forEach(p=>{
+  const ms=+p[0];if(acc(p)>60)return;
+  while(li0<M.lg.length&&ms>M.lg[li0].b)li0++;
+  if(li0<M.lg.length&&ms>=M.lg[li0].a&&ms<=M.lg[li0].b)byLeg[li0].push(p);
+ });
+ const finish=s=>{if(s&&s.end>s.start)out.push(s)};
+ M.lg.forEach((l,li)=>{
+  const ps=byLeg[li];
+  let cur=null,anchor=null;
+  ps.forEach((p,i)=>{
+   const ms=+p[0],v=speed(p),prev=i?ps[i-1]:null;
+   if(cur&&ms-cur.end>MAXGAP){finish(cur);cur=null;anchor=null}
+   let still;
+   if(!anchor){
+    if(v!=null)still=v<3;
+    else{const n=ps[i+1];still=!!n&&+n[0]-ms<=MAXGAP&&dist(p,n)<=Math.max(15,acc(p)+acc(n))&&dist(p,n)/Math.max(1,(+n[0]-ms)/1000)*3.6<3}
+   }else{
+    const d=dist(anchor,p),radius=Math.max(15,Math.min(80,acc(anchor)+acc(p)));
+    const dt=prev?(ms-(+prev[0]))/1000:0;
+    const implied=prev&&dt>0?dist(prev,p)/dt*3.6:0;
+    if(v==null)still=d<=radius&&(implied<8||d<=Math.max(10,acc(p)));
+    else if(v<3)still=d<=radius;
+    else if(v<8)still=d<=radius&&implied<8;
+    else still=false;
+    // A single noisy speed reading does not end a stationary stretch if position stays put.
+    if(!still&&v!=null&&v<15&&d<=radius){
+      const n=ps[i+1];
+      if(prev&&n&&+n[0]-ms<=MAXGAP&&dist(anchor,n)<=radius&&(speed(n)!=null&&speed(n)<3))still=true;
+    }
+   }
+   // Gradual GPS drift while the reported speed remains stationary.
+   if(!still&&anchor&&v!=null&&v<3&&prev&&+prev[0]<ms&&dist(prev,p)<=Math.max(15,acc(prev)+acc(p))){
+      still=true;anchor=p;
+   }
+   if(still){
+    if(!cur){cur={start:ms,end:ms,duration:0,leg:li};anchor=p}
+    else{cur.duration+=ms-cur.end;cur.end=ms}
+   }else{finish(cur);cur=null;anchor=null}
+  });
+  finish(cur);
+ });
+ // Bridge only brief Bluetooth dropouts. Disconnected time itself is never counted.
+ const merged=[];
+ out.forEach(s=>{
+  s.lastLeg=s.leg;
+  const prev=merged[merged.length-1];
+  if(prev&&s.leg===prev.lastLeg+1){
+    const pl=M.lg[prev.lastLeg],nl=M.lg[s.leg],stop=pl.stop;
+    const pe=byLeg[prev.lastLeg],ns=byLeg[s.leg];
+    const near=pe.length&&ns.length&&dist(pe[pe.length-1],ns[0])<=Math.max(30,acc(pe[pe.length-1])+acc(ns[0]));
+    if(stop&&near&&stop.b-stop.a<=60000&&stop.a-prev.end<=MAXGAP&&s.start-stop.b<=MAXGAP){
+      prev.end=s.end;prev.duration+=s.duration;prev.lastLeg=s.leg;return;
+    }
+  }
+  merged.push(s);
+ });
+ const map=(li,ms)=>{const l=M.lg[li];return l.c0+Math.max(0,Math.min(l.db-l.da,ms-l.da))};
+ return merged.filter(s=>s.duration>=threshold).map(s=>Object.assign(s,{c0:map(s.leg,s.start),c1:map(s.lastLeg,s.end)}));
+}
+function stationaryTotal(M){return (M.stationary||[]).reduce((n,s)=>n+s.duration,0)}
+function stationarySummary(t){const M=speedModel(t);if(!M||!M.stationary||!M.stationary.length)return '';
+return '<p class="muted stationary-summary" style="margin:4px 0"><b>On, not moving: '+stationaryDuration(stationaryTotal(M))+'</b> in '+M.stationary.length+' stretch'+(M.stationary.length===1?'':'es')+' of '+speedWarningMin()+'+ min with ignition on; Bluetooth-off time excluded</p>'}
+function stationaryShade(M,X,TOP,base,fs,left,right){
+ let shade='',labels='';const placed=[];
+ const step=fs+6,maxRows=Math.max(1,Math.floor((base-TOP-12)/step));
+ (M.stationary||[]).forEach(s=>{
+  const x=X(s.c0),w=Math.max(1,X(s.c1)-x),lab='On, not moving '+stationaryDuration(s.duration);
+  shade+='<g class="stationary-shade" data-start="'+s.start+'" data-end="'+s.end+'"><title>'+esc(lab+' · ignition on')+'</title><rect x="'+x.toFixed(1)+'" y="'+TOP+'" width="'+w.toFixed(1)+'" height="'+(base-TOP)+'" fill="#7c6bc4" opacity="0.14"/></g>';
+  const size=Math.min(fs,(right-left-8)/Math.max(1,lab.length*.57));
+  const lw=Math.min(right-left,lab.length*size*.57+10);
+  const preferred=Math.max(left,Math.min(x+w/2-lw/2,right-lw));
+  let choice=null;
+  for(let row=0;row<maxRows&&!choice;row++){
+   const y=base-10-row*step;
+   const candidates=[preferred];
+   placed.filter(p=>p.row===row).forEach(p=>candidates.push(p.x+p.w+4,p.x-lw-4));
+   candidates.sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred));
+   for(const lx of candidates){
+    if(lx<left||lx+lw>right+.01)continue;
+    if(placed.every(p=>p.row!==row||lx>=p.x+p.w+3||lx+lw<=p.x-3)){choice={lx,y,row};break}
+   }
+  }
+  if(!choice)choice={lx:preferred,y:base-10,row:0};
+  placed.push({x:choice.lx,w:lw,row:choice.row});
+  labels+='<g class="stationary-label" pointer-events="none"><rect x="'+choice.lx.toFixed(1)+'" y="'+(choice.y-size).toFixed(1)+'" width="'+lw.toFixed(1)+'" height="'+(size+4)+'" rx="3" fill="#fff8f1" opacity="0.94"/><text x="'+(choice.lx+lw/2).toFixed(1)+'" y="'+choice.y.toFixed(1)+'" font-size="'+size.toFixed(1)+'" text-anchor="middle" fill="#56458f" font-weight="600">'+lab+'</text></g>';
+ });
+ return{shade,labels};
+}
+function speedYTicks(mx,height,minGap){
+ const count=Math.max(1,Math.floor(height/minGap));
+ const steps=[5,10,20,40,50,60,80,100,200,500];
+ const step=steps.find(s=>mx/s<=count)||mx;
+ const out=[];for(let v=0;v<=mx+.001;v+=step)out.push(v);
+ // Include the upper end only when there is enough room.
+ if(out[out.length-1]<mx&&(mx-out[out.length-1])/mx*height>=minGap)out.push(mx);
+ return out;
+}
+
+function speedArea(pts,X,Y,base){let area='';const groups=[];
+for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(b.gap)continue;const last=groups[groups.length-1];
+if(last&&last.est===!!b.est&&last.pts[last.pts.length-1]===a)last.pts.push(b);else groups.push({est:!!b.est,pts:[a,b]})}
+groups.forEach(g=>{area+='<path d="M'+X(g.pts[0].c).toFixed(1)+','+base+' '+g.pts.map(p=>'L'+X(p.c).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')+' L'+X(g.pts[g.pts.length-1].c).toFixed(1)+','+base+' Z" fill="#FF8A05" opacity="'+(g.est?'0.07':'0.15')+'"/>'});
+return area}
 function speedSvg(t){const M=speedModel(t);if(!M)return'<p class="muted">No GPS speed data for this trip.</p>';
 const {st,C,parked,span,mx,pts,t0,t1}=M;
-const W=340,H=186,L=30,R=6,B=20,TOP=42,base=H-B;
+const W=340,H=222,L=32,R=6,B=20,TOP=54,base=H-B;
 const X=c=>L+c/span*(W-L-R),Y=v=>base-v/mx*(base-TOP);let g='';
-for(let v=0;v<=mx;v+=mx/4)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#f3dccb"/><text x="${L-4}" y="${(Y(v)+3).toFixed(1)}" font-size="9" fill="#78716c" text-anchor="end">${Math.round(v)}</text>`;
-const Xm=ms=>X(C(ms));
-const P=placeStopLabels(M,Xm,{rows:2,fs:9,left:2,right:W-2,labelTiny:false});const labOf={};P.placed.forEach(p=>labOf[p.i]=p);
+const SH=stationaryShade(M,X,TOP,base,8.5,L+2,W-R);g+=SH.shade;
+for(const v of speedYTicks(mx,base-TOP,22))g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#f3dccb"/><text class="speed-y" x="${L-5}" y="${(Y(v)+3).toFixed(1)}" font-size="9" fill="#78716c" text-anchor="end">${Math.round(v)}</text>`;
+g+=`<text class="speed-unit" x="${L-5}" y="${TOP-16}" font-size="8" fill="#78716c" text-anchor="end">km/h</text>`;
+const Xm=ms=>{const o=st.find(o=>o.a===ms);return X(o?o.c:C(ms))};
+const P=placeStopLabels(M,Xm,{rows:2,fs:9,left:L,right:W-2,labelTiny:false});const labOf={};P.placed.forEach(p=>labOf[p.i]=p);
 st.forEach((o,i)=>{const x=Xm(o.a),p=labOf[i],tiny=(o.b-o.a)<60000;
 const tip=`Stop ${i+1}: parked ${dur(o.b-o.a)} (${fmtT(o.a)}–${fmtT(o.b)})${o.s.lat!==''&&o.s.lat!=null?' at '+(+o.s.lat).toFixed(5)+', '+(+o.s.lon).toFixed(5):''}`;
 const ly=p&&p.row?29:15;
 g+=`<g class="stopmk" data-stop="${i+1}"><title>${esc(tip)}</title><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${p?ly+3:TOP-8}" y2="${base}" stroke="#475569" stroke-width="${p?1:0.8}" stroke-dasharray="3,2" opacity="${p?0.85:0.5}"/>`;
 if(p)g+=`<rect class="stoplab" x="${p.lx.toFixed(1)}" y="${ly-10}" width="${p.w.toFixed(1)}" height="13" rx="6.5" fill="#f1f5f9" stroke="#475569" stroke-width="0.8"/><text class="stoplab" x="${(p.lx+p.w/2).toFixed(1)}" y="${ly-0.5}" font-size="9" fill="#1e293b" font-weight="700" text-anchor="middle">${p.lab}</text>`;
-else g+=`<circle cx="${x.toFixed(1)}" cy="${TOP-11}" r="${tiny?1.8:2.4}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
+else if(!P.grouped.has(i))g+=`<circle cx="${x.toFixed(1)}" cy="${TOP-11}" r="${tiny?1.8:2.4}" fill="#fff" stroke="#475569" stroke-width="1.2"/>`;
 g+='</g>'});
-const path=pts.map((p,i)=>((i===0||p.gap)?'M':'L')+X(p.c).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
+const paths=speedPath(pts,X,Y),path=paths.normal;
 const hid=P.hidden;
-return`<svg viewBox="0 0 ${W} ${H}" shape-rendering="geometricPrecision" role="img" aria-label="Speed over driving time">${g}${speedArea(pts,X,Y,base)}<path d="${path}" fill="none" stroke="#FF8A05" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><text x="${L}" y="${H-5}" font-size="9" fill="#78716c">0</text><text x="${W-R}" y="${H-5}" font-size="9" fill="#78716c" text-anchor="end">${dur(span)} driving</text><text x="${(W+L)/2}" y="${H-5}" font-size="9" fill="#78716c" text-anchor="middle">km/h · driving time</text></svg>
-<p class="muted" style="margin:4px 0 0"><span style="color:#334155;font-weight:700">┊ P</span> = parked${st.length?` · <b>${st.length}</b> stop${st.length>1?'s':''}, <b>${dur(parked)}</b> parked (${st.map(o=>dur(o.b-o.a)).join(', ')}) · elapsed ${dur(t1-t0)}`:' · no stops during this trip'}${hid?`<br><span style="font-size:12px">${hid} short or crowded stop${hid>1?'s':''} shown as small markers only — tap <b>Enlarge</b> to see every label.</span>`:''}</p>`}
+return`<svg viewBox="0 0 ${W} ${H}" shape-rendering="geometricPrecision" role="img" data-plot-height="${base-TOP}" aria-label="Speed over driving time">${g}${speedArea(pts,X,Y,base)}<path class="speed-estimated" d="${paths.estimated}" fill="none" stroke="#e9a45c" stroke-width="1.8" stroke-dasharray="0.1 4" stroke-linejoin="round" stroke-linecap="round"/><path class="speed-recorded" d="${path}" fill="none" stroke="#FF8A05" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>${SH.labels}<text x="${L}" y="${H-5}" font-size="9" fill="#78716c">0m</text><text x="${W-R}" y="${H-5}" font-size="9" fill="#78716c" text-anchor="end">${dur(M.total)} driving</text><text x="${(W+L)/2}" y="${H-5}" font-size="9" fill="#78716c" text-anchor="middle">km/h · driving time</text></svg>
+<p class="muted" style="margin:4px 0 0"><span style="color:#334155;font-weight:700">┊ P</span> = parked${st.length?` · <b>${st.length}</b> stop${st.length>1?'s':''}, <b>${dur(parked)}</b> parked (${st.map(o=>dur(o.b-o.a)).join(', ')}) · elapsed ${dur((+t.end||t1)-(+t.start||t0))}`:' · no stops during this trip'}${hid?`<br><span style="font-size:12px">${hid} short or crowded stop${hid>1?'s':''} shown as small markers only — tap <b>Enlarge</b> to see every label.</span>`:''}<br><span style="font-size:12px"><span style="color:#c9853e;font-weight:700">•••</span> Dotted line = estimated starts and ends of each drive.</span></p>`}
 
 // ---- full-screen landscape chart ----
 let sfTrip=null;
@@ -628,18 +885,23 @@ function sfLayout(){const d=$('#speedDlg');if(!d.open)return;const box=$('#sfBox
 const portrait=window.innerHeight>window.innerWidth;
 if(portrait){box.style.width=window.innerHeight+'px';box.style.height=window.innerWidth+'px';box.classList.add('rot')}else{box.style.width='';box.style.height='';box.classList.remove('rot')}
 sfDraw()}
-function sfDraw(){const t=sfTrip;if(!t)return;const M=speedModel(t);if(!M)return;const host=$('#sfChart');const W=Math.max(300,host.clientWidth),H=Math.max(180,host.clientHeight);
+function sfDraw(){const t=sfTrip;if(!t)return;const M=speedModel(t);if(!M)return;const host=$('#sfChart');const W=Math.max(300,host.clientWidth);let H=Math.max(180,host.clientHeight);
 const {st,C,parked,span,mx,pts,t0,t1}=M,s=trackStats(t);
-$('#sfStats').innerHTML=`<span><b>${s.max.toFixed(0)}</b> km/h max</span><span><b>${s.avg.toFixed(0)}</b> km/h avg moving</span><span><b>${dur(span)}</b> driving</span><span><b>${st.length}</b> stop${st.length===1?'':'s'}${st.length?' · '+dur(parked)+' parked':''}</span><span class="sfdate">${fmtD(t.start)} ${fmtT(t.start)}–${fmtT(t.end)}</span>`;
-const L=48,R=18,B=32,fs=13,rowH=25,rows=3;let TOP=10+rows*rowH+10;const base=H-B;
+$('#sfStats').innerHTML=`<span><b>${s.max.toFixed(0)}</b> km/h max</span><span><b>${s.avg.toFixed(0)}</b> km/h avg moving</span><span><b>${dur(M.total)}</b> driving</span><span><b>${st.length}</b> stop${st.length===1?'':'s'}${st.length?' · '+dur(parked)+' parked':''}</span><span class="sfdate">${fmtD(t.start)} ${fmtT(t.start)}–${fmtT(t.end)}</span>`;
+const L=46,R=18,B=32,fs=13,rowH=25,MIN_PLOT=160;
+let TOP=0;
 const X=c=>L+c/span*(W-L-R),Y=v=>base-v/mx*(base-TOP);let g='';
-const Xm=ms=>X(C(ms));
-let P=placeStopLabels(M,Xm,{rows:rows,fs:fs,left:L-10,right:W-4,labelTiny:true});
-let usedRows=rows;
-for(let rr=rows+1;P.hidden&&rr<=6;rr++){const Q=placeStopLabels(M,Xm,{rows:rr,fs:fs,left:L-10,right:W-4,labelTiny:true});if(Q.hidden<P.hidden){P=Q;usedRows=rr}}
-const rowHs=rowH;TOP=10+usedRows*rowH+10;
-for(let v=0;v<=mx;v+=20){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${v===0?'#d6b8a3':'#f1dccb'}" stroke-width="${v===0?1.4:1}"/><text x="${L-8}" y="${(Y(v)+4.5).toFixed(1)}" font-size="${fs}" fill="#57534e" text-anchor="end">${v}</text>`}
-g+=`<text transform="translate(14,${((TOP+base)/2).toFixed(1)}) rotate(-90)" font-size="12" fill="#78716c" text-anchor="middle">km/h</text>`;
+const Xm=ms=>{const o=st.find(o=>o.a===ms);return X(o?o.c:C(ms))};
+const maxRows=Math.max(1,Math.min(3,Math.floor((H-B-MIN_PLOT-28)/rowH)));
+let P=placeStopLabels(M,Xm,{rows:1,fs:fs,left:L,right:W-4,labelTiny:true});
+for(let rr=2;P.hidden&&rr<=maxRows;rr++){const Q=placeStopLabels(M,Xm,{rows:rr,fs:fs,left:L,right:W-4,labelTiny:true});if(Q.hidden<P.hidden){P=Q}}
+const usedRows=P.placed.length?1+Math.max(...P.placed.map(p=>p.row)):0;
+const rowHs=rowH;TOP=(usedRows?10+usedRows*rowH:4)+18;
+if(H<TOP+B+MIN_PLOT)H=TOP+B+MIN_PLOT;
+var base=H-B;
+const SH=stationaryShade(M,X,TOP,base,fs,L+3,W-R-3);g+=SH.shade;
+for(const v of speedYTicks(mx,base-TOP,23)){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${v===0?'#d6b8a3':'#f1dccb'}" stroke-width="${v===0?1.4:1}"/><text class="speed-y" x="${L-8}" y="${(Y(v)+4.5).toFixed(1)}" font-size="${fs}" fill="#57534e" text-anchor="end">${v}</text>`}
+g+=`<text class="speed-unit" x="${L-8}" y="${TOP-13}" font-size="11" fill="#78716c" text-anchor="end">km/h</text>`;
 const steps=[5,10,15,20,30,60,90,120].map(m=>m*60000);const step=steps.find(z=>span/z<=9)||180*60000;
 for(let c=0;c<=span+1;c+=step){const x=X(c);g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${TOP}" y2="${base}" stroke="#f8ebdf"/><text x="${x.toFixed(1)}" y="${base+20}" font-size="${fs}" fill="#57534e" text-anchor="${c===0?'start':(span-c<step*0.45?'end':'middle')}">${spdTick(c)}</text>`}
 const labOf={};P.placed.forEach(p=>labOf[p.i]=p);
@@ -651,29 +913,24 @@ if(Math.abs(lcx-x)>2)g+=`<path d="M${lcx.toFixed(1)},${(ry+bh).toFixed(1)} L${x.
 else g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${(ry+bh).toFixed(1)}" y2="${TOP}" stroke="#64748b" stroke-width="1" opacity="0.7"/>`;
 g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${TOP}" y2="${base}" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,4" opacity="0.75"/>`;
 g+=`<rect class="stoplab" x="${p.lx.toFixed(1)}" y="${ry}" width="${p.w.toFixed(1)}" height="${bh}" rx="${bh/2}" fill="#f1f5f9" stroke="#334155" stroke-width="1.2"/><text class="stoplab" x="${lcx.toFixed(1)}" y="${(ry+bh/2+4.5).toFixed(1)}" font-size="${fs}" fill="#0f172a" font-weight="700" text-anchor="middle">${p.lab}</text>`}
-else{g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${TOP-6}" y2="${base}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/><circle cx="${x.toFixed(1)}" cy="${TOP-8}" r="3" fill="#fff" stroke="#334155" stroke-width="1.5"/>`}
+else{g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${P.grouped.has(i)?TOP:TOP-6}" y2="${base}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>`+(P.grouped.has(i)?'':`<circle cx="${x.toFixed(1)}" cy="${TOP-8}" r="3" fill="#fff" stroke="#334155" stroke-width="1.5"/>`)}
 g+='</g>'});
-const path=pts.map((p,i)=>((i===0||p.gap)?'M':'L')+X(p.c).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
-host.innerHTML=`<svg id="sfSvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" shape-rendering="geometricPrecision" role="img" aria-label="Speed over driving time, enlarged">${g}${speedArea(pts,X,Y,base)}<path d="${path}" fill="none" stroke="#FF8A05" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><g id="sfCross" style="display:none"><line y1="${TOP}" y2="${base}" stroke="#8c4c03" stroke-width="1.4"/><circle r="6" fill="#fff" stroke="#FF8A05" stroke-width="3"/><g class="pill"><rect rx="8" height="46" fill="#8c4c03" opacity="0.95"/><text fill="#fff" font-size="15" font-weight="700" class="r1"></text><text fill="#ffedd5" font-size="12.5" class="r2"></text></g></g><rect x="${L}" y="0" width="${W-L-R}" height="${base}" fill="transparent"/></svg>`;
-$('#sfNote').textContent=(P.hidden?`${P.hidden} stop marker${P.hidden>1?'s':''} without label · `:'')+'Drag or tap along the chart to read the speed, driving time and clock time at that point.';
+const paths=speedPath(pts,X,Y),path=paths.normal;
+host.innerHTML=`<svg id="sfSvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" data-plot-height="${base-TOP}" style="${H>host.clientHeight?'height:'+H+'px':''}" shape-rendering="geometricPrecision" role="img" aria-label="Speed over driving time, enlarged">${g}${speedArea(pts,X,Y,base)}<path class="speed-estimated" d="${paths.estimated}" fill="none" stroke="#e9a45c" stroke-width="2.6" stroke-dasharray="0.1 6" stroke-linejoin="round" stroke-linecap="round"/><path class="speed-recorded" d="${path}" fill="none" stroke="#FF8A05" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${SH.labels}<g id="sfCross" style="display:none"><line y1="${TOP}" y2="${base}" stroke="#8c4c03" stroke-width="1.4"/><circle r="6" fill="#fff" stroke="#FF8A05" stroke-width="3"/><g class="pill"><rect rx="8" height="46" fill="#8c4c03" opacity="0.95"/><text fill="#fff" font-size="15" font-weight="700" class="r1"></text><text fill="#ffedd5" font-size="12.5" class="r2"></text></g></g><rect x="${L}" y="0" width="${W-L-R}" height="${base}" fill="transparent"/></svg>`;
+$('#sfNote').textContent=(M.stationary.length?'On, not moving '+stationaryDuration(stationaryTotal(M))+' in total · ':'')+'Dotted line = estimated. '+(P.hidden?`${P.hidden} stop marker${P.hidden>1?'s':''} without label · `:'')+'Drag or tap along the chart to read the speed, driving time and clock time at that point.';
 $('#sfSvg')._geo={M,X,Y,L,R,W,TOP,base,span}}
 function sfScrub(ev){const svg=$('#sfSvg');if(!svg||!svg._geo)return;const G=svg._geo,M=G.M;
 const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const m=svg.getScreenCTM();if(!m)return;const q=pt.matrixTransform(m.inverse());
 const ps=M.pts;if(!ps.length)return;
-let c=(q.x-G.L)/(G.W-G.L-G.R)*G.span;
-c=Math.max(ps[0].c,Math.min(ps[ps.length-1].c,c));
-let v=ps[0].v;
-if(c<=ps[0].c){v=ps[0].v}
-else if(c>=ps[ps.length-1].c){v=ps[ps.length-1].v}
-else{for(let i=1;i<ps.length;i++){if(ps[i].c>=c){const a=ps[i-1],b=ps[i];v=b.gap?b.v:a.v+(b.v-a.v)*((c-a.c)/((b.c-a.c)||1));break}}}
+const R0=speedRead(M,(q.x-G.L)/(G.W-G.L-G.R)*G.span);let c=R0.c,v=R0.v;
 const x=G.X(c),y=G.Y(v),cr=$('#sfCross');cr.style.display='';const ln=cr.querySelector('line');ln.setAttribute('x1',x.toFixed(1));ln.setAttribute('x2',x.toFixed(1));
 const ci=cr.querySelector('circle');ci.setAttribute('cx',x.toFixed(1));ci.setAttribute('cy',y.toFixed(1));
-const r1=`${Math.round(v)} km/h`,r2=`${spdTick(c)} driving · ${fmtT(M.clock(c))}`;
+const r1=`${Math.round(v)} km/h${R0.estimated?' · estimated':''}`,r2=`${spdTick(c)} driving · ${fmtT(R0.t)}`;
 const t1=cr.querySelector('.r1'),t2=cr.querySelector('.r2');t1.textContent=r1;t2.textContent=r2;
 const pw=Math.max(r1.length*9,r2.length*6.9)+22;let px=x+14;if(px+pw>G.W-G.R)px=x-14-pw;const py=G.TOP+8;
 const rc=cr.querySelector('rect');rc.setAttribute('x',px.toFixed(1));rc.setAttribute('y',py);rc.setAttribute('width',pw.toFixed(1));
 t1.setAttribute('x',(px+11).toFixed(1));t1.setAttribute('y',py+19);t2.setAttribute('x',(px+11).toFixed(1));t2.setAttribute('y',py+37);
-cr.dataset.c=Math.round(c);cr.dataset.v=Math.round(v)}
+cr.dataset.c=Math.round(c);cr.dataset.v=Math.round(v);cr.dataset.estimated=R0.estimated?'1':'0'}
 (function(){const d=document.createElement('dialog');d.id='speedDlg';
 d.innerHTML=`<div id="sfBox"><div id="sfTop"><div id="sfTitle"><b>Speed</b><span id="sfStats"></span></div><button type="button" id="sfClose" class="btn">✕ Close</button></div><div id="sfChart"></div><div id="sfNote" class="muted"></div></div>`;
 document.body.appendChild(d);
